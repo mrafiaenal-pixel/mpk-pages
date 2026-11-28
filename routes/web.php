@@ -94,31 +94,36 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:ketua,komc'])-
     Route::delete('/dokumentasi/{fotoDokumentasi}', [FotoDokumentasiController::class, 'destroy'])->name('dokumentasi.destroy');
 });
 
-// API routes for chart visualization
-Route::get('/api/penilaian/gds-piket', [PenilaianController::class, 'getGdsPiketData'])
-    ->name('api.penilaian.gds-piket');
-Route::get('/api/penilaian/aspek', [PenilaianController::class, 'getAspekData'])
-    ->name('api.penilaian.aspek');
-Route::get('/api/penilaian/divisi-stats', [PenilaianController::class, 'getDivisiStats'])
-    ->name('api.penilaian.divisi-stats');
+// API chart hanya untuk pengguna yang login.
+Route::middleware('auth')->group(function () {
+    Route::get('/api/penilaian/gds-piket', [PenilaianController::class, 'getGdsPiketData'])
+        ->name('api.penilaian.gds-piket');
+    Route::get('/api/penilaian/aspek', [PenilaianController::class, 'getAspekData'])
+        ->name('api.penilaian.aspek');
+    Route::get('/api/penilaian/divisi-stats', [PenilaianController::class, 'getDivisiStats'])
+        ->name('api.penilaian.divisi-stats');
 
-// API bendahara routes
-Route::get('/api/bendahara/summary', [BendaharaController::class, 'summary'])
-    ->name('api.bendahara.summary');
+    // Ringkasan kas hanya untuk bendahara, ketua, dan admin.
+    Route::get('/api/bendahara/summary', [BendaharaController::class, 'summary'])
+        ->middleware('role:bendahara|ketua|admin')
+        ->name('api.bendahara.summary');
+});
 
 // Apply role middleware to admin prefix
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role'])->group(function () {
-    // Dashboard - accessible to admin, mpk, guru, ketua, komc
+    // Dashboard - accessible to every authenticated user.
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 
-    // Sekbid routes - accessible to admin, ketua, komc, guru
-    Route::get('/sekbid', [AdminController::class, 'sekbid'])->name('sekbid');
-    Route::patch('/sekbid/{divisi}/penugasan', [AdminController::class, 'updatePenugasanSekbid'])->name('sekbid.penugasan');
+    // Sekbid - hanya pengurus yang melihat menu ini di sidebar.
+    Route::middleware('role:admin,ketua,komc,koma,komb,guru')->group(function () {
+        Route::get('/sekbid', [AdminController::class, 'sekbid'])->name('sekbid');
+        Route::patch('/sekbid/{divisi}/penugasan', [AdminController::class, 'updatePenugasanSekbid'])->name('sekbid.penugasan');
 
-    // Division Member CRUD (masing-masing sekbid bisa mengatur anggota)
-    Route::post('/sekbid/{division}/members', [DivisionMemberController::class, 'store'])->name('sekbid.members.store');
-    Route::patch('/sekbid/members/{member}', [DivisionMemberController::class, 'update'])->name('sekbid.members.update');
-    Route::delete('/sekbid/members/{member}', [DivisionMemberController::class, 'destroy'])->name('sekbid.members.destroy');
+        // Division Member CRUD (masing-masing sekbid bisa mengatur anggota)
+        Route::post('/sekbid/{division}/members', [DivisionMemberController::class, 'store'])->name('sekbid.members.store');
+        Route::patch('/sekbid/members/{member}', [DivisionMemberController::class, 'update'])->name('sekbid.members.update');
+        Route::delete('/sekbid/members/{member}', [DivisionMemberController::class, 'destroy'])->name('sekbid.members.destroy');
+    });
 
     // Penilaian routes - with role-based access
     // komc and ketua can view and manage all assessments
@@ -131,10 +136,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role'])->group(func
     Route::get('/penilaian/export', [PenilaianController::class, 'export'])->name('penilaian.export');
     Route::get('/penilaian/export-pdf', [PenilaianController::class, 'exportPdf'])->name('penilaian.export.pdf');
 
-    // Rekap routes - accessible to admin, ketua, komc, guru
-    Route::get('/rekap', [RekapController::class, 'index'])->name('rekap');
-    Route::get('/rekap/export', [RekapController::class, 'export'])->name('rekap.export');
-    Route::get('/rekap/export-pdf', [RekapController::class, 'exportPdf'])->name('rekap.export.pdf');
+    // Rekap - hanya pengurus yang melihat menu ini di sidebar.
+    Route::middleware('role:admin,ketua,komc,koma,komb,guru')->group(function () {
+        Route::get('/rekap', [RekapController::class, 'index'])->name('rekap');
+        Route::get('/rekap/export', [RekapController::class, 'export'])->name('rekap.export');
+        Route::get('/rekap/export-pdf', [RekapController::class, 'exportPdf'])->name('rekap.export.pdf');
+    });
 
     // Aspirasi hanya untuk Kom B, Kom C, Ketua, Guru (admin diizinkan middleware)
     Route::middleware('role:komb,komc,ketua,guru')->group(function () {
@@ -144,13 +151,15 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role'])->group(func
         Route::get('/aspirasi/export-pdf', [AspirationManagementController::class, 'exportPdf'])->name('aspirasi.export.pdf');
     });
 
-    // Kegiatan routes - accessible to admin, ketua, komc, guru
-    Route::get('/kegiatan', [WorkProgramController::class, 'index'])->name('kegiatan');
-    Route::post('/kegiatan', [WorkProgramController::class, 'store'])->name('kegiatan.store');
-    Route::patch('/kegiatan/{kegiatan}', [WorkProgramController::class, 'update'])->name('kegiatan.update');
-    Route::delete('/kegiatan/{kegiatan}', [WorkProgramController::class, 'destroy'])->name('kegiatan.destroy');
-    Route::get('/kegiatan/export-csv', [WorkProgramController::class, 'exportCsv'])->name('kegiatan.export.csv');
-    Route::get('/kegiatan/export-pdf', [WorkProgramController::class, 'exportPdf'])->name('kegiatan.export.pdf');
+    // Kegiatan - hanya pengurus yang melihat menu ini di sidebar.
+    Route::middleware('role:admin,ketua,komc,koma,komb,guru')->group(function () {
+        Route::get('/kegiatan', [WorkProgramController::class, 'index'])->name('kegiatan');
+        Route::post('/kegiatan', [WorkProgramController::class, 'store'])->name('kegiatan.store');
+        Route::patch('/kegiatan/{kegiatan}', [WorkProgramController::class, 'update'])->name('kegiatan.update');
+        Route::delete('/kegiatan/{kegiatan}', [WorkProgramController::class, 'destroy'])->name('kegiatan.destroy');
+        Route::get('/kegiatan/export-csv', [WorkProgramController::class, 'exportCsv'])->name('kegiatan.export.csv');
+        Route::get('/kegiatan/export-pdf', [WorkProgramController::class, 'exportPdf'])->name('kegiatan.export.pdf');
+    });
 
     // Bendahara routes - mencatat uang kas masuk/keluar
     Route::get('/bendahara', [BendaharaController::class, 'index'])->name('bendahara.index');

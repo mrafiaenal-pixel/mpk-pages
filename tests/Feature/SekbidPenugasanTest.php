@@ -75,14 +75,14 @@ class SekbidPenugasanTest extends TestCase
         $this->actingAs($anggota)
             ->from(route('admin.sekbid'))
             ->patch(route('admin.sekbid.penugasan', $divisi), ['id_users' => $penilai->id_users])
-            ->assertRedirect(route('admin.sekbid'))
+            ->assertRedirect(route('admin.dashboard'))
             ->assertSessionHas('error');
 
         $this->assertFalse($penilai->fresh()->isDivisionScoped());
 
         $this->actingAs($anggota)->get(route('admin.sekbid'))
-            ->assertOk()
-            ->assertDontSee('— Tanpa Penugasan —');
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('error');
     }
 
     public function test_pengurus_hanya_dapat_memilih_penilai_dari_peran_pengurus(): void

@@ -203,6 +203,70 @@ class RoleAndMenuAccessTest extends TestCase
         }
     }
 
+    public function test_role_tambahan_admin_selalu_lolos_pengecekan_role(): void
+    {
+        $adminTambahan = $this->userWithRole('anggota', 'admin');
+
+        foreach ([
+            route('admin.pengaturan.index'),
+            route('admin.sekbid'),
+            route('admin.kegiatan'),
+            route('admin.rekap'),
+            route('admin.bendahara.index'),
+        ] as $url) {
+            $this->actingAs($adminTambahan)->get($url)->assertOk();
+        }
+    }
+
+    public function test_rute_pengurus_menolak_anggota_dan_bendahara(): void
+    {
+        foreach (['anggota', 'bendahara'] as $role) {
+            foreach (['admin.sekbid', 'admin.kegiatan', 'admin.rekap'] as $rute) {
+                $this->actingAs($this->userWithRole($role))
+                    ->get(route($rute))
+                    ->assertRedirect(route('admin.dashboard'))
+                    ->assertSessionHas('error');
+            }
+        }
+    }
+
+    public function test_sidebar_hanya_menampilkan_menu_sesuai_peran(): void
+    {
+        $this->actingAs($this->userWithRole('anggota'))
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('<span>Seksi Bidang</span>', false)
+            ->assertDontSee('<span>Kegiatan OSIS', false)
+            ->assertDontSee('<span>Rekap Visual</span>', false)
+            ->assertSee('<span>Penilaian Kinerja</span>', false)
+            ->assertSee('<span>Pemilu</span>', false);
+
+        $this->actingAs($this->userWithRole('ketua'))
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('<span>Seksi Bidang</span>', false)
+            ->assertSee('<span>Kegiatan OSIS', false)
+            ->assertSee('<span>Rekap Visual</span>', false);
+    }
+
+    public function test_api_bendahara_summary_hanya_untuk_role_keuangan(): void
+    {
+        $this->actingAs($this->userWithRole('anggota'))
+            ->get(route('api.bendahara.summary'))
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($this->userWithRole('bendahara'))
+            ->getJson(route('api.bendahara.summary'))
+            ->assertOk();
+    }
+
+    public function test_api_penilaian_membutuhkan_login(): void
+    {
+        $this->getJson(route('api.penilaian.divisi-stats'))
+            ->assertUnauthorized();
+    }
+
     private function userWithRole(string $role, ?string $roleTambahan = null): User
     {
         return User::create([
