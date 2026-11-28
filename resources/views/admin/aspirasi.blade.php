@@ -16,11 +16,16 @@
                 <i class="fa-solid fa-file-excel text-emerald-600"></i>
                 <span>Export Excel</span>
             </a>
+            <a href="{{ route('admin.aspirasi.export.pdf', request()->query()) }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition-all">
+                <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                <span>Export PDF</span>
+            </a>
         </div>
     </div>
 
     <!-- Statistik -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Aspirasi</p>
             <p class="text-2xl font-black text-slate-900 mt-1">{{ $statistik['total'] }}</p>
@@ -34,6 +39,14 @@
             <p class="text-2xl font-black text-blue-600 mt-1">{{ $statistik['proses'] }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Selesai</p>
+            <p class="text-2xl font-black text-emerald-600 mt-1">{{ $statistik['selesai'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ditolak</p>
+            <p class="text-2xl font-black text-slate-600 mt-1">{{ $statistik['ditolak'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Belum Diberi Tanggapan</p>
             <p class="text-2xl font-black text-rose-600 mt-1">{{ $statistik['belum_ditangani'] }}</p>
         </div>
@@ -41,7 +54,7 @@
 
     <!-- Filter -->
     <form method="GET" action="{{ route('admin.aspirasi') }}"
-          class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <div class="lg:col-span-2">
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Cari</label>
             <input type="text" name="q" value="{{ request('q') }}" placeholder="Judul, isi, atau nama pengirim..."
@@ -76,11 +89,17 @@
                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
         </div>
 
-        <div class="sm:col-span-2 lg:col-span-5 flex items-center gap-2">
+        <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Sampai</label>
+            <input type="date" name="sampai" value="{{ request('sampai') }}"
+                   class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-6 flex items-center gap-2">
             <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">
                 <i class="fa-solid fa-filter mr-1"></i>Terapkan
             </button>
-            @if(request()->hasAny(['q','status','kategori','dari']))
+            @if(request()->hasAny(['q','status','kategori','dari','sampai']))
                 <a href="{{ route('admin.aspirasi') }}" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50">Reset</a>
             @endif
         </div>
@@ -244,7 +263,7 @@
     $(function () {
         $('#tabelAspirasi').DataTable({
             paging: false,
-            searching: true,
+            searching: false,
             ordering: true,
             info: false,
             autoWidth: false,

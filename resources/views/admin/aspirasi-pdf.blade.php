@@ -37,16 +37,18 @@
         <thead>
             <tr>
                 <th style="width:5%">ID</th>
-                <th style="width:14%">Tanggal Masuk</th>
-                <th style="width:14%">Pengirim</th>
-                <th style="width:26%">Judul Aspirasi</th>
-                <th style="width:14%">Kategori</th>
-                <th style="width:12%">Status</th>
-                <th style="width:15%">Tanggapan {{ $site->singkatan }}</th>
+                <th style="width:12%">Tanggal Masuk</th>
+                <th style="width:12%">Pengirim</th>
+                <th style="width:22%">Judul Aspirasi</th>
+                <th style="width:12%">Kategori</th>
+                <th style="width:10%">Status</th>
+                <th style="width:13%">Tanggapan {{ $site->singkatan }}</th>
+                <th style="width:10%">Catatan Internal</th>
+                <th style="width:8%">Ditangani Oleh</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($aspirasis as $row)
+            @forelse($aspirasis as $row)
                 @php
                     $warnaStatus = match ($row->status_aspirasi) {
                         'selesai' => 'bg-emerald',
@@ -63,10 +65,12 @@
                     <td>{{ $row->category->nama_kategori ?? $row->kode_kategori }}</td>
                     <td><span class="badge {{ $warnaStatus }}">{{ ucfirst($row->status_aspirasi) }}</span></td>
                     <td>{{ $row->tanggapan_mpk ?? '-' }}</td>
+                    <td>{{ $row->catatan_internal ?? '-' }}</td>
+                    <td>{{ $row->penangan?->username ?? '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7" style="text-align:center">Tidak ada data aspirasi.</td></tr>
-            @endforeach
+                <tr><td colspan="9" style="text-align:center">Tidak ada data aspirasi.</td></tr>
+            @endforelse
         </tbody>
     </table>
 </body>

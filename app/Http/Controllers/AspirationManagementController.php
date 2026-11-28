@@ -6,7 +6,7 @@ use App\Http\Requests\UpdateAspirasiRequest;
 use App\Models\Aspiration;
 use App\Models\KategoriAspirasi;
 use App\Services\SiteSettings;
-use Barryvdh\LaravelDompdf\Pdf;
+use Barryvdh\DomPDF\PDF as Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -34,8 +34,15 @@ class AspirationManagementController extends Controller
      */
     public function update(UpdateAspirasiRequest $request, Aspiration $aspirasi)
     {
+        /** @var array<string, mixed> $data */
+        $data = $request->safe()->only(['status_aspirasi', 'tanggapan_mpk', 'catatan_internal']);
+
+        if (array_key_exists('tanggapan_mpk', $data) && trim((string) $data['tanggapan_mpk']) === '') {
+            $data['tanggapan_mpk'] = null;
+        }
+
         $aspirasi->update([
-            ...$request->safe()->only(['status_aspirasi', 'tanggapan_mpk', 'catatan_internal']),
+            ...$data,
             'id_users_penangan' => $request->user()->id_users,
         ]);
 
@@ -47,7 +54,7 @@ class AspirationManagementController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $rows = $this->buildQuery($request)->orderBy('id_aspirasi')->get();
+        $rows = $this->buildQuery($request)->get();
 
         $namaBerkas = 'aspirasi-osis-'.now()->format('Ymd-His').'.csv';
 
@@ -85,10 +92,7 @@ class AspirationManagementController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        $rows = $this->buildQuery($request)
-            ->with(['category', 'penangan'])
-            ->orderBy('id_aspirasi')
-            ->get();
+        $rows = $this->buildQuery($request)->get();
 
         $pdf = app(Pdf::class)
             ->loadView('admin.aspirasi-pdf', [
@@ -140,7 +144,7 @@ class AspirationManagementController extends Controller
             'proses' => $hitung('proses'),
             'selesai' => $hitung('selesai'),
             'ditolak' => $hitung('ditolak'),
-            'belum_ditangani' => Aspiration::whereNull('tanggapan_mpk')->count(),
+            'belum_ditangani' => Aspiration::whereRaw("TRIM(COALESCE(tanggapan_mpk, '')) = ''")->count(),
         ];
     }
 }
