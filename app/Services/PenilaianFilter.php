@@ -100,6 +100,19 @@ class PenilaianFilter
     }
 
     /**
+     * Daftar penilai yang datanya boleh dilihat pengguna.
+     *
+     * @return Collection<int, User>
+     */
+    public function penilaiTersedia(?User $user): Collection
+    {
+        return User::query()
+            ->whereHas('penilaian', fn (Builder $q) => $q->visibleTo($user))
+            ->orderBy('username')
+            ->get();
+    }
+
+    /**
      * Normalisasi input filter untuk dipakai kembali di query string.
      *
      * @return array<string, mixed>

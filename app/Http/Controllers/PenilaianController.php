@@ -8,8 +8,9 @@ use App\Models\Assesment;
 use App\Services\PenilaianFilter;
 use App\Services\PenilaiSkor;
 use App\Services\SiteSettings;
-use Barryvdh\LaravelDompdf\Pdf;
+use Barryvdh\DomPDF\PDF as Pdf;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -40,10 +41,11 @@ class PenilaianController extends Controller
             'penilaians' => $penilaians,
             'divisiList' => $this->filter->divisiTersedia($user),
             'anggotaList' => $this->filter->anggotaTersedia($user, $divisiId),
-            'penilaiList' => $this->filter->parameterAktif($request),
+            'penilaiList' => $this->filter->penilaiTersedia($user),
+            'filterAktif' => $this->filter->parameterAktif($request),
             'statistik' => $this->ringkasan($this->filter->build($request, $user)),
             'userRole' => $user->role,
-            'showEditButtons' => $user->canEditPenilaian() || $user->isAdmin(),
+            'showEditButtons' => $user->canManagePenilaian(),
         ]);
     }
 
@@ -80,10 +82,8 @@ class PenilaianController extends Controller
      */
     public function destroy(Request $request, Assesment $penilaian)
     {
-        // Hanya komc, ketua, dan admin yang bisa menghapus penilaian
-        if (! $request->user()->canEditPenilaian()) {
-            abort_unless(false, 403);
-        }
+        // Hanya komc, ketua, dan admin yang bisa menghapus penilaian.
+        abort_unless($request->user()->canManagePenilaian(), 403);
 
         abort_unless($request->user()->canAccessDivision($penilaian->divisionMember?->id_sekbid), 403);
 
@@ -97,10 +97,10 @@ class PenilaianController extends Controller
     /**
      * Export penilaian yang sedang difilter ke CSV (dibuka di Excel).
      */
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request): StreamedResponse|RedirectResponse
     {
-        // Hanya komc, ketua, guru, dan admin yang bisa export
-        if (! $request->user()->canEditPenilaian() && ! $request->user()->isAdmin()) {
+        // Hanya komc, ketua, dan admin yang bisa export.
+        if (! $request->user()->canManagePenilaian()) {
             return redirect()->route('admin.dashboard')
                 ->with('error', 'Anda tidak memiliki akses untuk ekspor data.');
         }
@@ -158,8 +158,8 @@ class PenilaianController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        // Hanya komc, ketua, guru, dan admin yang bisa export PDF
-        if (! $request->user()->canEditPenilaian() && ! $request->user()->isAdmin()) {
+        // Hanya komc, ketua, dan admin yang bisa export PDF.
+        if (! $request->user()->canManagePenilaian()) {
             return redirect()->route('admin.dashboard')
                 ->with('error', 'Anda tidak memiliki akses untuk ekspor PDF.');
         }

@@ -197,6 +197,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Cek apakah user bisa menghapus dan mengekspor penilaian.
+     */
+    public function canManagePenilaian(): bool
+    {
+        return $this->canEditPenilaian() || $this->isAdmin();
+    }
+
+    /**
      * Cek apakah user bisa menginput penilaian.
      * - guru, ketua, komc, koma, komb, admin bisa input
      * - anggota hanya bisa input tapi tidak bisa edit/hapus

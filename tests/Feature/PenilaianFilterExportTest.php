@@ -324,6 +324,94 @@ class PenilaianFilterExportTest extends TestCase
         $this->assertStringContainsString('Sampah Pilah', $response->streamedContent());
     }
 
+    public function test_admin_dapat_menghapus_penilaian(): void
+    {
+        $penilaian = $this->buatPenilaian($this->divisiDelapan->id, 'Zahra Kamila');
+        $admin = User::create([
+            'username' => 'admin',
+            'email' => 'admin@osis.id',
+            'password' => Hash::make('password'),
+            'role' => 'admin',
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.penilaian.destroy', $penilaian->id))
+            ->assertRedirect(route('admin.penilaian'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('tr_penilaian', ['id' => $penilaian->id]);
+    }
+
+    public function test_role_selain_komc_ketua_dan_admin_tidak_bisa_menghapus_dan_mengekspor(): void
+    {
+        $penilaian = $this->buatPenilaian($this->divisiDelapan->id, 'Zahra Kamila');
+
+        foreach (['guru', 'koma', 'komb', 'anggota', 'bendahara'] as $role) {
+            $user = User::create([
+                'username' => "user_{$role}",
+                'email' => "{$role}@osis.id",
+                'password' => Hash::make('password'),
+                'role' => $role,
+            ]);
+
+            $this->actingAs($user)
+                ->delete(route('admin.penilaian.destroy', $penilaian->id))
+                ->assertForbidden();
+
+            $this->actingAs($user)
+                ->get(route('admin.penilaian.export'))
+                ->assertRedirect(route('admin.dashboard'))
+                ->assertSessionHas('error');
+
+            $this->actingAs($user)
+                ->get(route('admin.penilaian.export.pdf'))
+                ->assertRedirect(route('admin.dashboard'))
+                ->assertSessionHas('error');
+        }
+
+        $this->assertDatabaseHas('tr_penilaian', ['id' => $penilaian->id]);
+    }
+
+    public function test_export_pdf_berhasil_dan_filter_penilai_tersedia_di_ui(): void
+    {
+        $penilaianRafi = $this->buatPenilaian($this->divisiDelapan->id, 'Zahra Kamila', penilai: $this->rafi);
+        $this->buatPenilaian($this->divisiDelapan->id, 'Wahyu Hidayat');
+
+        $response = $this->actingAs($this->ketuaMpk)
+            ->get(route('admin.penilaian', ['penilai' => $this->rafi->id_users]));
+
+        $response->assertOk()
+            ->assertSee('name="penilai"', false)
+            ->assertSee('Semua Penilai')
+            ->assertSee('rafi')
+            ->assertViewHas('penilaians', function ($paginated) use ($penilaianRafi): bool {
+                return $paginated->pluck('id')->all() === [$penilaianRafi->id];
+            });
+
+        $pdf = $this->actingAs($this->ketuaMpk)->get(route('admin.penilaian.export.pdf'));
+
+        $pdf->assertOk()->assertDownload();
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+    }
+
+    public function test_anggota_hanya_mendapat_formulir_input(): void
+    {
+        $anggota = User::create([
+            'username' => 'anggota',
+            'email' => 'anggota@osis.id',
+            'password' => Hash::make('password'),
+            'role' => 'anggota',
+        ]);
+
+        $this->actingAs($anggota)->get(route('admin.penilaian'))
+            ->assertOk()
+            ->assertSee('Formulir Penilaian Kinerja')
+            ->assertDontSee('Tabel Penilaian')
+            ->assertDontSee('Export Excel')
+            ->assertDontSee('Export PDF')
+            ->assertDontSee('fa-trash-can');
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -355,7 +443,7 @@ class PenilaianFilterExportTest extends TestCase
     /**
      * Buat satu data penilaian beserta aspeknya.
      */
-    private function buatPenilaian(int $divisiId, string $namaAnggota, ?\DateTimeInterface $tanggal = null): Assesment
+    private function buatPenilaian(int $divisiId, string $namaAnggota, ?\DateTimeInterface $tanggal = null, ?User $penilai = null): Assesment
     {
         $anggota = DivisionMember::create([
             'id_sekbid' => $divisiId,
@@ -377,7 +465,7 @@ class PenilaianFilterExportTest extends TestCase
 
         return Assesment::create([
             'id_anggota_sekbid' => $anggota->id,
-            'id_users' => $this->ketuaMpk->id_users,
+            'id_users' => ($penilai ?? $this->ketuaMpk)->id_users,
             'id_aspek_penilaian' => $aspek->id,
         ]);
     }

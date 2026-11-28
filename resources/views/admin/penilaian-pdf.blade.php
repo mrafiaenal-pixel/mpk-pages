@@ -48,10 +48,10 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($penilaians as $row)
+            @forelse($penilaians as $row)
                 @php
                     $aspek = $row->aspect;
-                    $predikat = $aspek ? PenilaiSkor::predikat((float) $aspek->nilai) : '-';
+                    $predikat = $aspek ? \App\Services\PenilaiSkor::predikat((float) $aspek->nilai) : '-';
                     $warna = match ($predikat) {
                         'Sangat Baik' => 'bg-emerald',
                         'Baik' => 'bg-blue',
@@ -72,7 +72,7 @@
                 </tr>
             @empty
                 <tr><td colspan="8" style="text-align:center">Tidak ada data penilaian.</td></tr>
-            @endforeach
+            @endforelse
         </tbody>
     </table>
 </body>

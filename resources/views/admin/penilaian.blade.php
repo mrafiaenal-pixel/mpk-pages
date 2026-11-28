@@ -23,11 +23,16 @@
             </p>
         </div>
         <div class="flex items-center gap-2">
-            @if(auth()->user()->canViewPenilaianDaftar())
+            @if(auth()->user()->canManagePenilaian())
             <a href="{{ route('admin.penilaian.export', request()->query()) }}"
                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition-all">
                 <i class="fa-solid fa-file-excel text-emerald-600"></i>
                 <span>Export Excel</span>
+            </a>
+            <a href="{{ route('admin.penilaian.export.pdf', request()->query()) }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition-all">
+                <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                <span>Export PDF</span>
             </a>
             @endif
             <button @click="modalOpen = true"
@@ -61,10 +66,10 @@
 
     <!-- Filter -->
     <form method="GET" action="{{ route('admin.penilaian') }}"
-          class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-3">
         <div class="lg:col-span-2">
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Cari</label>
-            <input type="text" name="q" value="{{ $penilaiList['q'] ?? '' }}" placeholder="Nama anggota atau {{ $site->singkatan }} penilai..."
+            <input type="text" name="q" value="{{ $filterAktif['q'] ?? '' }}" placeholder="Nama anggota atau {{ $site->singkatan }} penilai..."
                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
         </div>
 
@@ -75,7 +80,7 @@
                     class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white disabled:opacity-60">
                 <option value="">Semua Divisi</option>
                 @foreach($divisiList as $divisi)
-                    <option value="{{ $divisi->id }}" @selected(($penilaiList['divisi'] ?? null) == $divisi->id)>{{ $divisi->nama_sekbid }}</option>
+                    <option value="{{ $divisi->id }}" @selected(($filterAktif['divisi'] ?? null) == $divisi->id)>{{ $divisi->nama_sekbid }}</option>
                 @endforeach
             </select>
         </div>
@@ -86,28 +91,39 @@
                     class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
                 <option value="">Semua Anggota</option>
                 @foreach($anggotaList as $anggota)
-                    <option value="{{ $anggota->id }}" @selected(($penilaiList['anggota'] ?? null) == $anggota->id)>{{ $anggota->nama_anggota }}</option>
+                    <option value="{{ $anggota->id }}" @selected(($filterAktif['anggota'] ?? null) == $anggota->id)>{{ $anggota->nama_anggota }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Penilai</label>
+            <select name="penilai" onchange="this.form.submit()"
+                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
+                <option value="">Semua Penilai</option>
+                @foreach($penilaiList as $penilai)
+                    <option value="{{ $penilai->id_users }}" @selected(($filterAktif['penilai'] ?? null) == $penilai->id_users)>{{ $penilai->username }}</option>
                 @endforeach
             </select>
         </div>
 
         <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Dari</label>
-            <input type="date" name="dari" value="{{ $penilaiList['dari'] ?? '' }}"
+            <input type="date" name="dari" value="{{ $filterAktif['dari'] ?? '' }}"
                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
         </div>
 
         <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Sampai</label>
-            <input type="date" name="sampai" value="{{ $penilaiList['sampai'] ?? '' }}"
+            <input type="date" name="sampai" value="{{ $filterAktif['sampai'] ?? '' }}"
                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
         </div>
 
-        <div class="sm:col-span-2 lg:col-span-6 flex items-center gap-2">
+        <div class="sm:col-span-2 lg:col-span-8 flex items-center gap-2">
             <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">
                 <i class="fa-solid fa-filter mr-1"></i>Terapkan Filter
             </button>
-            @if(count($penilaiList) > 0)
+            @if(count($filterAktif) > 0)
                 <a href="{{ route('admin.penilaian') }}" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50">
                     Reset
                 </a>
@@ -188,14 +204,16 @@
                                 {{ $item->user?->username ?? $site->singkatan }}
                             </td>
                             <td class="py-4 px-6 text-right">
-                                <form action="{{ route('admin.penilaian.destroy', $item->id) }}" method="POST"
-                                      onsubmit="return confirm('Hapus data penilaian ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
-                                        <i class="fa-solid fa-trash-can text-xs"></i>
-                                    </button>
-                                </form>
+                                @if($showEditButtons)
+                                    <form action="{{ route('admin.penilaian.destroy', $item->id) }}" method="POST"
+                                          onsubmit="return confirm('Hapus data penilaian ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                         @if($aspek?->catatan_terhadap_anggota)
