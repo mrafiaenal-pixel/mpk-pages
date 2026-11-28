@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreWorkProgramRequest;
 use App\Models\WorkProgram;
 use App\Services\SiteSettings;
-use Barryvdh\LaravelDompdf\Pdf;
+use App\Services\WorkProgramStatus;
+use Barryvdh\DomPDF\PDF as Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class WorkProgramController extends Controller
@@ -19,18 +22,15 @@ class WorkProgramController extends Controller
      */
     public function index(Request $request)
     {
-        $query = WorkProgram::query()->latest('id')
-            ->when($request->filled('status'), fn (Builder $q) => $q->where('status_progja', $request->input('status')))
-            ->when($search = trim((string) $request->input('q')), fn (Builder $q) => $q->where(function (Builder $inner) use ($search): void {
-                $inner->where('nama_progja', 'like', "%{$search}%")
-                    ->orWhere('deskripsi_progja', 'like', "%{$search}%");
-            }));
-
-        $kegiatans = $query->paginate(10)->withQueryString();
+        $filters = $this->validateFilters($request);
+        $query = $this->buildQuery($filters);
 
         return view('admin.kegiatan', [
-            'kegiatans' => $kegiatans,
-            'statistik' => $this->ringkasan(),
+            'kegiatans' => $query->paginate(10)->withQueryString(),
+            'statistik' => WorkProgramStatus::ringkasan(WorkProgram::query()),
+            'statusLabels' => WorkProgramStatus::LABELS,
+            'statusFilter' => $filters['status'],
+            'search' => $filters['q'],
         ]);
     }
 
@@ -61,9 +61,16 @@ class WorkProgramController extends Controller
      */
     public function destroy(Request $request, WorkProgram $kegiatan)
     {
+        $filters = $this->validateFilters($request);
         $kegiatan->delete();
 
-        return redirect()->route('admin.kegiatan', $request->only(['q', 'status']))
+        $params = array_filter([
+            'q' => $filters['q'],
+            'status' => $filters['status'],
+            'page' => $request->input('page'),
+        ], fn ($value): bool => $value !== null && $value !== '');
+
+        return redirect()->route('admin.kegiatan', $params)
             ->with('success', 'Kegiatan OSIS / '.$this->site->singkatan.' berhasil dihapus.');
     }
 
@@ -72,12 +79,8 @@ class WorkProgramController extends Controller
      */
     public function exportCsv(Request $request): StreamedResponse
     {
-        $rows = WorkProgram::query()
-            ->when($request->filled('status'), fn (Builder $q) => $q->where('status_progja', $request->input('status')))
-            ->latest('id')
-            ->get();
-
-        $namaBerkas = 'kegiatan-osis-mpr-'.now()->format('Ymd-His').'.csv';
+        $rows = $this->buildQuery($this->validateFilters($request))->get();
+        $namaBerkas = $this->namaBerkas('csv');
 
         return response()->streamDownload(function () use ($rows): void {
             $handle = fopen('php://output', 'wb');
@@ -106,35 +109,61 @@ class WorkProgramController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        $rows = WorkProgram::query()
-            ->when($request->filled('status'), fn (Builder $q) => $q->where('status_progja', $request->input('status')))
-            ->latest('id')
-            ->get();
+        $filters = $this->validateFilters($request);
+        $query = $this->buildQuery($filters);
+        $rows = $query->get();
 
         $pdf = app(Pdf::class)
             ->loadView('admin.kegiatan-pdf', [
                 'kegiatans' => $rows,
-                'statusFilter' => $request->input('status'),
+                'statistik' => WorkProgramStatus::ringkasan($query),
+                'statusFilter' => $filters['status'],
+                'search' => $filters['q'],
                 'generatedAt' => now()->translatedFormat('d M Y, H:i'),
             ])
             ->setPaper('A4', 'portrait');
 
-        return $pdf->download('kegiatan-osis-mpr-'.now()->format('Ymd-His').'.pdf');
+        return $pdf->download($this->namaBerkas('pdf'));
     }
 
     /**
-     * @return array<string, int>
+     * @param  array{status: string, q: string}  $filters
+     * @return Builder<WorkProgram>
      */
-    private function ringkasan(): array
+    private function buildQuery(array $filters): Builder
     {
-        $hitung = fn (string $status): int => WorkProgram::where('status_progja', $status)->count();
+        $query = WorkProgram::query()->latest('id');
+
+        WorkProgramStatus::applyStatusFilter($query, $filters['status']);
+        WorkProgramStatus::applySearch($query, $filters['q']);
+
+        return $query;
+    }
+
+    /**
+     * @return array{status: string, q: string}
+     */
+    private function validateFilters(Request $request): array
+    {
+        $validated = $request->validate([
+            'status' => [
+                'sometimes',
+                'nullable',
+                'string',
+                Rule::in(array_merge([''], WorkProgramStatus::groups(), WorkProgramStatus::statuses())),
+            ],
+            'q' => ['sometimes', 'nullable', 'string', 'max:200'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
 
         return [
-            'total' => WorkProgram::count(),
-            'rencana' => $hitung('rencana'),
-            'berjalan' => $hitung('berjalan') + $hitung('sedang_berjalan'),
-            'terlaksana' => $hitung('terlaksana') + $hitung('selesai'),
-            'batal' => $hitung('batal'),
+            'status' => $validated['status'] ?? '',
+            'q' => trim((string) ($validated['q'] ?? '')),
         ];
+    }
+
+    private function namaBerkas(string $ekstensi): string
+    {
+        return 'kegiatan-osis-'.Str::slug($this->site->singkatan).'-'.now()->format('Ymd-His').'.'.$ekstensi;
     }
 }

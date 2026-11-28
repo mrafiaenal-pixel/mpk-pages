@@ -39,7 +39,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     $kategoris = KategoriAspirasi::all();
     $sekbids = Division::with('members')->get();
-    $progjas = WorkProgram::latest()->take(6)->get();
+    $progjas = WorkProgram::query()->latest('id')->take(6)->get();
     $recentAspirasi = Aspiration::latest('id_aspirasi')->take(3)->get();
     $fotoDokumentasi = FotoDokumentasi::query()->latest()->take(8)->get();
 

@@ -74,23 +74,27 @@
 
         <!-- Filter -->
         <form method="GET" action="{{ route('admin.kegiatan') }}"
-            class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
             <div class="sm:col-span-2">
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Cari</label>
-                <input type="text" name="q" value="{{ request('q') }}"
+                <label for="filterKegiatan" class="block text-[11px] font-bold text-slate-500 mb-1">Cari</label>
+                <input id="filterKegiatan" type="text" name="q" value="{{ $search }}"
                     placeholder="Nama atau deskripsi kegiatan..."
                     class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-none focus:border-blue-500 focus:bg-white">
             </div>
             <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Status</label>
-                <select name="status" onchange="this.form.submit()"
+                <label for="filterStatus" class="block text-[11px] font-bold text-slate-500 mb-1">Status</label>
+                <select id="filterStatus" name="status"
                     class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-none focus:border-blue-500 focus:bg-white">
                     <option value="">Semua Status</option>
-                    @foreach (['rencana' => 'Rencana', 'berjalan' => 'Berjalan', 'terlaksana' => 'Terlaksana', 'belum_terlaksana' => 'Belum Terlaksana', 'sedang_berjalan' => 'Sedang Berjalan', 'selesai' => 'Selesai', 'batal' => 'Batal'] as $value => $label)
-                        <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
+                    @foreach ($statusLabels as $value => $label)
+                        <option value="{{ $value }}" @selected($statusFilter === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
+            <button type="submit"
+                class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors cursor-pointer">
+                <i class="fa-solid fa-magnifying-glass mr-1"></i> Cari
+            </button>
         </form>
 
         <!-- Tabel Kegiatan -->
@@ -116,34 +120,35 @@
                                     {{ $row->deskripsi_progja ?? '-' }}</td>
                                 <td class="py-4 px-6">
                                     @php
-                                        $warna = match ($row->status_progja) {
+                                        $grupStatus = \App\Services\WorkProgramStatus::groupOf($row->status_progja);
+                                        $warna = match ($grupStatus) {
                                             'rencana' => 'bg-blue-50 text-blue-700 border-blue-200',
-                                            'berjalan',
-                                            'sedang_berjalan'
-                                                => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                            'terlaksana', 'selesai' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                                            'belum_terlaksana' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                            'berjalan' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                            'terlaksana' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                                             default => 'bg-rose-50 text-rose-700 border-rose-200',
                                         };
                                     @endphp
                                     <span
                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $warna }}">
-                                        {{ ucfirst(str_replace('_', ' ', $row->status_progja)) }}
+                                        {{ \App\Services\WorkProgramStatus::label($row->status_progja) }}
                                     </span>
                                 </td>
                                 <td class="py-4 px-6 text-slate-500">
                                     {{ $row->created_at?->translatedFormat('d M Y') ?? '-' }}</td>
                                 <td class="py-4 px-6 text-right whitespace-nowrap">
                                     <button type="button" data-id="{{ $row->id }}"
-                                        data-nama="{{ $row->nama_progja }}"
-                                        data-deskripsi="{{ $row->deskripsi_progja ?? '' }}"
-                                        data-status="{{ $row->status_progja }}" @click="openEdit($el.dataset)"
+                                        data-nama-progja="{{ $row->nama_progja }}"
+                                        data-deskripsi-progja="{{ $row->deskripsi_progja ?? '' }}"
+                                        data-status-progja="{{ $row->status_progja }}" @click="openEdit($el.dataset)"
                                         class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white font-bold text-xs transition-colors inline-flex items-center gap-1">
                                         <i class="fa-solid fa-pen text-[10px]"></i> Ubah
                                     </button>
                                     <form action="{{ route('admin.kegiatan.destroy', $row->id) }}" method="POST"
                                         onsubmit="return confirm('Hapus kegiatan ini?')" class="inline-block">
                                         @csrf @method('DELETE')
+                                        <input type="hidden" name="q" value="{{ $search }}">
+                                        <input type="hidden" name="status" value="{{ $statusFilter }}">
+                                        <input type="hidden" name="page" value="{{ request('page') }}">
                                         <button type="submit"
                                             class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">
                                             <i class="fa-solid fa-trash-can text-xs"></i>
@@ -202,7 +207,8 @@
                         </div>
 
                         <div class="space-y-1">
-                            <label class="block text-[11px] font-bold text-slate-700">Deskripsi</label>
+                            <label class="block text-[11px] font-bold text-slate-700">Deskripsi <span
+                                    class="text-rose-500">*</span></label>
                             <textarea x-model="form.deskripsi_progja" rows="3"
                                 class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-none focus:border-blue-500 focus:bg-white resize-none"
                                 placeholder="Ceritakan singkat tentang kegiatan ini..."></textarea>
@@ -272,9 +278,9 @@
                     this.editing = true;
                     this.form = {
                         id: data.id,
-                        nama_progja: data.nama_progja,
-                        deskripsi_progja: data.deskripsi_progja,
-                        status_progja: data.status_progja,
+                        nama_progja: data.namaProgja,
+                        deskripsi_progja: data.deskripsiProgja,
+                        status_progja: data.statusProgja,
                     };
                     this.modalOpen = true;
                 },

@@ -245,35 +245,33 @@
                 </div>
 
                 <div class="mk-tabs mk-reveal" data-delay="2">
-                    <button type="button" @click="activeFilter = 'semua'"
-                        :class="activeFilter === 'semua' ? 'is-active' : ''" class="mk-tab">Semua</button>
-                    <button type="button" @click="activeFilter = 'terlaksana'"
-                        :class="activeFilter === 'terlaksana' ? 'is-active' : ''" class="mk-tab">Terlaksana</button>
-                    <button type="button" @click="activeFilter = 'sedang_berjalan'"
-                        :class="activeFilter === 'sedang_berjalan' ? 'is-active' : ''" class="mk-tab">Sedang
-                        Berjalan</button>
+                    @foreach (['semua' => 'Semua', 'terlaksana' => 'Terlaksana', 'berjalan' => 'Berjalan', 'rencana' => 'Rencana', 'batal' => 'Batal'] as $nilai => $label)
+                        <button type="button" @click="activeFilter = '{{ $nilai }}'"
+                            :class="activeFilter === '{{ $nilai }}' ? 'is-active' : ''" class="mk-tab">{{ $label }}</button>
+                    @endforeach
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 @forelse($progjas as $progja)
                     @php
-                        $progjaSelesai = in_array($progja->status_progja, ['terlaksana', 'selesai'], true);
-                        $progjaBerjalan = in_array($progja->status_progja, ['sedang_berjalan', 'berjalan'], true);
-                        $filterProgja = $progjaBerjalan ? 'sedang_berjalan' : 'terlaksana';
+                        $grupProgja = \App\Services\WorkProgramStatus::groupOf($progja->status_progja);
+                        $labelProgja = \App\Services\WorkProgramStatus::label($progja->status_progja);
                     @endphp
-                    <article x-show="activeFilter === 'semua' || activeFilter === '{{ $filterProgja }}'" x-cloak
+                    <article x-show="activeFilter === 'semua' || activeFilter === '{{ $grupProgja }}'" x-cloak
                         class="mk-card mk-progja mk-reveal">
                         <div class="flex items-center justify-between gap-3">
                             <span class="mk-status mk-status--todo">Program Kerja</span>
-                            @if($progjaSelesai)
+                            @if($grupProgja === 'terlaksana')
                                 <span class="mk-status mk-status--done"><i
-                                        class="fa-solid fa-circle-check text-[9px]"></i> Terlaksana</span>
-                            @elseif($progjaBerjalan)
+                                        class="fa-solid fa-circle-check text-[9px]"></i> {{ $labelProgja }}</span>
+                            @elseif($grupProgja === 'berjalan')
                                 <span class="mk-status mk-status--run"><i
-                                        class="fa-solid fa-spinner text-[9px]"></i> Berjalan</span>
+                                        class="fa-solid fa-spinner text-[9px]"></i> {{ $labelProgja }}</span>
+                            @elseif($grupProgja === 'batal')
+                                <span class="mk-status mk-status--late">Batal</span>
                             @else
-                                <span class="mk-status mk-status--todo">Rencana</span>
+                                <span class="mk-status mk-status--todo">{{ $labelProgja }}</span>
                             @endif
                         </div>
                         <h3 class="mk-card__title mt-6">{{ $progja->nama_progja }}</h3>
@@ -1272,6 +1270,12 @@
             color: #a7a4a1;
             border-color: rgba(255, 255, 255, 0.12);
             background: rgba(255, 255, 255, 0.03);
+        }
+
+        .mk-status--late {
+            color: #fb7185;
+            border-color: rgba(251, 113, 133, 0.3);
+            background: rgba(251, 113, 133, 0.08);
         }
 
         .mk-progja {
