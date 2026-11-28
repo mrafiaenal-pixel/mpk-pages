@@ -122,7 +122,7 @@ class AdminController extends Controller
     {
         $user = request()->user();
 
-        $sekbids = Division::with(['members', 'assessors'])
+        $sekbids = Division::with('members')
             ->when($user->isDivisionScoped(), fn (Builder $q) => $q->whereKey($user->accessibleDivisionIds()))
             ->orderBy('nama_sekbid')
             ->get();
@@ -130,10 +130,10 @@ class AdminController extends Controller
         return view('admin.sekbid', [
             'sekbids' => $sekbids,
             'daftarMpk' => User::with('sekbids')
-                ->whereIn('role', ['admin', 'komc', 'ketua', 'koma', 'komb', 'guru'])
+                ->whereIn('role', User::penilaiSekbidRoles())
                 ->orderBy('username')
                 ->get(),
-            'canKelolaPenugasan' => ! $user->isDivisionScoped(),
+            'canKelolaPenugasan' => $user->canManagePenugasan(),
         ]);
     }
 
@@ -143,8 +143,11 @@ class AdminController extends Controller
      */
     public function updatePenugasanSekbid(Request $request, Division $divisi)
     {
+        /** @var User $pengurus */
+        $pengurus = $request->user();
+
         // Hanya pengurus tanpa penugasan yang boleh menetapkan penugasan.
-        if ($request->user()->isDivisionScoped()) {
+        if (! $pengurus->canManagePenugasan()) {
             return back()->with('error', 'Hanya pengurus tanpa penugasan yang dapat mengubah penugasan sekbid.');
         }
 
@@ -152,13 +155,29 @@ class AdminController extends Controller
             'id_users' => ['nullable', Rule::exists('users', 'id_users')],
         ]);
 
-        // Lepaskan penilai lama sekbid ini maupun penilai yang ditugaskan ke sini.
-        User::where('id_sekbid', $divisi->id)->update(['id_sekbid' => null]);
-
         $user = isset($validated['id_users']) ? User::find($validated['id_users']) : null;
 
+        if ($user !== null && ! in_array($user->role, User::penilaiSekbidRoles(), true)) {
+            return back()->with('error', 'Penilai yang dipilih tidak valid.');
+        }
+
+        // Lepaskan penilai lama sekbid ini, baik lewat kolom maupun tabel pivot.
+        User::query()
+            ->where('id_sekbid', $divisi->id)
+            ->orWhereHas('sekbids', fn (Builder $query) => $query->where('tb_sekbid.id', $divisi->id))
+            ->get()
+            ->each(function (User $penilaiLama) use ($divisi): void {
+                $penilaiLama->sekbids()->detach($divisi->id);
+
+                if ((int) $penilaiLama->id_sekbid === $divisi->id) {
+                    $penilaiLama->forceFill(['id_sekbid' => null])->save();
+                }
+            });
+
         if ($user !== null) {
+            $user->sekbids()->detach();
             $user->forceFill(['id_sekbid' => $divisi->id])->save();
+            $user->sekbids()->attach($divisi->id);
         }
 
         return back()->with('success', $user === null

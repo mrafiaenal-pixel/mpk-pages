@@ -19,7 +19,7 @@
     @if(! $canKelolaPenugasan)
         <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-2.5">
             <i class="fa-solid fa-circle-info"></i>
-            Anda hanya ditugaskan menangani satu divisi. Penetapan {{ $site->singkatan }} hanya dapat diubah oleh {{ $site->singkatan }} tanpa assignment.
+            Anda hanya ditugaskan menangani sekbid tertentu. Penetapan penilai hanya dapat diubah oleh pengurus tanpa penugasan.
         </div>
     @endif
 
@@ -91,6 +91,22 @@
                             </td>
                             <td class="py-4 px-6 text-center font-bold text-slate-700">{{ $item->members->count() }}</td>
                             <td class="py-4 px-6">
+                                @php
+                                    $penilaiSekbid = $daftarMpk->filter(
+                                        fn ($mpk): bool => in_array($item->id, $mpk->accessibleDivisionIds(), true),
+                                    );
+                                @endphp
+                                @if($penilaiSekbid->isNotEmpty())
+                                    <div class="flex flex-wrap gap-1.5 mb-2">
+                                        @foreach($penilaiSekbid as $mpk)
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                <i class="fa-solid fa-user-shield text-[10px]"></i> {{ $mpk->username }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-slate-400 italic mb-2">Belum ada {{ $site->singkatan }}</p>
+                                @endif
                                 @if($canKelolaPenugasan)
                                     <form action="{{ route('admin.sekbid.penugasan', $item->id) }}" method="POST" class="flex items-center gap-2">
                                         @csrf
@@ -108,14 +124,6 @@
                                             @endforeach
                                         </select>
                                     </form>
-                                @elseif($item->assessors->isNotEmpty())
-                                    @foreach($item->assessors as $mpk)
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                            <i class="fa-solid fa-user-shield text-[10px]"></i> {{ $mpk->username }}
-                                        </span>
-                                    @endforeach
-                                @else
-                                    <span class="text-slate-400 italic">Belum ada {{ $site->singkatan }}</span>
                                 @endif
                             </td>
                             <td class="py-4 px-6 text-right">

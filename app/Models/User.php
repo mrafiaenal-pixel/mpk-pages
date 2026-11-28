@@ -234,6 +234,25 @@ class User extends Authenticatable
     }
 
     /**
+     * Peran pengurus yang boleh menjadi penanggung jawab seksi bidang.
+     *
+     * @return list<string>
+     */
+    public static function penilaiSekbidRoles(): array
+    {
+        return ['admin', 'komc', 'ketua', 'koma', 'komb', 'guru'];
+    }
+
+    /**
+     * Cek apakah pengurus tanpa penugasan boleh menetapkan penanggung jawab sekbid.
+     */
+    public function canManagePenugasan(): bool
+    {
+        return ! $this->isDivisionScoped()
+            && $this->hasAnyRole(self::penilaiSekbidRoles());
+    }
+
+    /**
      * Cek apakah user boleh mengelola anggota pada satu seksi bidang.
      */
     public function canManageDivisionMembers(int|string|null $divisionId): bool
