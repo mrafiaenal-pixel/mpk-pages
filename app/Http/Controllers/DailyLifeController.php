@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DailyLife;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class DailyLifeController extends Controller
 {
@@ -18,7 +19,8 @@ class DailyLifeController extends Controller
         $user = Auth::user();
 
         $dailyLives = DailyLife::where('id_users', $user->id_users)
-            ->latest('tanggal')
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
             ->paginate(10);
 
         $totalAktivitas = DailyLife::where('id_users', $user->id_users)->count();
@@ -30,7 +32,6 @@ class DailyLifeController extends Controller
             'dailyLives' => $dailyLives,
             'totalAktivitas' => $totalAktivitas,
             'totalRutinitasPositif' => $totalRutinitasPositif,
-            'userRole' => $user->role,
         ]);
     }
 
@@ -40,7 +41,7 @@ class DailyLifeController extends Controller
             'judul' => 'required|string|max:255',
             'deskripsi' => 'required|string|max:2000',
             'tanggal' => 'required|date',
-            'kategori' => 'required|string|max:50',
+            'kategori' => ['required', Rule::in(['umum', 'kegiatan', 'rapat', 'piket', 'belajar', 'rutinitas_positif'])],
         ]);
 
         DailyLife::create([
@@ -59,9 +60,7 @@ class DailyLifeController extends Controller
     {
         $user = Auth::user();
 
-        if ($dailyLife->id_users !== $user->id_users && ! $user->isAdmin()) {
-            abort(403);
-        }
+        abort_unless((int) $dailyLife->id_users === (int) $user->id_users, 403);
 
         $dailyLife->delete();
 
