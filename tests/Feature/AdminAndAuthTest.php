@@ -57,6 +57,100 @@ class AdminAndAuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_user_can_login_with_email(): void
+    {
+        $user = User::create([
+            'username' => 'rafi_admin',
+            'email' => 'rafi@osis.id',
+            'password' => Hash::make('password'),
+            'role' => 'ketua',
+        ]);
+
+        $this->post(route('login'), [
+            'login' => 'rafi@osis.id',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_username_that_looks_like_email_can_still_be_used_for_login(): void
+    {
+        $user = User::create([
+            'username' => 'rafi@osis.id',
+            'email' => 'rafi.siswa@example.com',
+            'password' => Hash::make('password'),
+            'role' => 'anggota',
+        ]);
+
+        $this->post(route('login'), [
+            'login' => 'rafi@osis.id',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_register_creates_anggota_and_logs_in(): void
+    {
+        $this->post(route('register'), [
+            'username' => 'siswa_baru',
+            'email' => 'siswa.baru@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'terms' => 'on',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertDatabaseHas('users', [
+            'username' => 'siswa_baru',
+            'email' => 'siswa.baru@example.com',
+            'role' => 'anggota',
+        ]);
+        $this->assertAuthenticated();
+    }
+
+    public function test_logout_menghapus_sesi(): void
+    {
+        $user = User::create([
+            'username' => 'user_logout',
+            'email' => 'logout@osis.id',
+            'password' => Hash::make('password'),
+            'role' => 'anggota',
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('logout'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
+    public function test_authenticated_user_is_redirected_from_auth_pages(): void
+    {
+        $user = User::create([
+            'username' => 'user_login',
+            'email' => 'sudah.login@osis.id',
+            'password' => Hash::make('password'),
+            'role' => 'anggota',
+        ]);
+
+        $this->actingAs($user)->get(route('login'))->assertRedirect(route('admin.dashboard'));
+        $this->actingAs($user)->get(route('register'))->assertRedirect(route('admin.dashboard'));
+        $this->actingAs($user)->post(route('login'), [
+            'login' => 'user_login',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->actingAs($user)->post(route('register'), [
+            'username' => 'akun_lain',
+            'email' => 'akun.lain@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'terms' => 'on',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertDatabaseMissing('users', ['username' => 'akun_lain']);
+    }
+
     public function test_authenticated_user_can_view_dashboard(): void
     {
         $user = User::create([

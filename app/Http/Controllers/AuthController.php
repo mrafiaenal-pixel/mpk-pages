@@ -23,14 +23,25 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        if (Auth::check()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         $credentials = $request->validate([
             'login' => 'required|string',
             'password' => 'required|string',
         ]);
 
-        $fieldType = filter_var($credentials['login'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $remember = $request->boolean('remember');
+        $authenticated = Auth::attempt([
+            'username' => $credentials['login'],
+            'password' => $credentials['password'],
+        ], $remember) || Auth::attempt([
+            'email' => $credentials['login'],
+            'password' => $credentials['password'],
+        ], $remember);
 
-        if (Auth::attempt([$fieldType => $credentials['login'], 'password' => $credentials['password']], $request->boolean('remember'))) {
+        if ($authenticated) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('admin.dashboard'))
@@ -53,6 +64,10 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        if (Auth::check()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         $validated = $request->validate([
             'username' => 'required|string|min:3|max:50|unique:users,username',
             'email' => 'required|string|email|max:100|unique:users,email',
