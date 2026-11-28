@@ -46,7 +46,11 @@ class BendaharaController extends Controller
             });
         }
 
-        $uangKas = $query->latest('tanggal')->paginate(10);
+        $uangKas = $query->latest('tanggal')->paginate(10)->withQueryString();
+
+        if ($request->expectsJson() || $request->query('format') === 'json') {
+            return response()->json($uangKas);
+        }
 
         return view('admin.bendahara', [
             'uangKas' => $uangKas,
@@ -72,7 +76,7 @@ class BendaharaController extends Controller
         Bendahara::create($validated);
 
         return redirect()->route('admin.bendahara.index')
-            ->with('success', "Transaksi kas {$validated['tipe']} Rp ".number_format($validated['nominal'], 0, ',', '.').' berhasil dicatat.');
+            ->with('success', "Transaksi kas {$validated['tipe']} Rp ".number_format((float) $validated['nominal'], 2, ',', '.').' berhasil dicatat.');
     }
 
     /**
@@ -113,11 +117,11 @@ class BendaharaController extends Controller
             foreach ($rows as $row) {
                 fputcsv($handle, [
                     $row->id,
-                    $row->tanggal->format('Y-m-d H:i'),
+                    $row->tanggal->format('Y-m-d'),
                     $row->user?->username,
                     $row->keterangan,
                     $row->tipe,
-                    'Rp '.number_format($row->nominal, 0, ',', '.'),
+                    'Rp '.number_format((float) $row->nominal, 2, ',', '.'),
                 ], ';');
             }
 
@@ -141,8 +145,8 @@ class BendaharaController extends Controller
             $query->where('tanggal', '<=', $request->input('sampai'));
         }
 
-        $masuk = $query->where('tipe', 'masuk')->sum('nominal');
-        $keluar = $query->where('tipe', 'keluar')->sum('nominal');
+        $masuk = (clone $query)->where('tipe', 'masuk')->sum('nominal');
+        $keluar = (clone $query)->where('tipe', 'keluar')->sum('nominal');
         $sisa = $masuk - $keluar;
 
         return response()->json([

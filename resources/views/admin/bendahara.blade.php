@@ -12,7 +12,7 @@
                 <p class="text-xs text-slate-500 mt-1">Catatan uang kas yang masuk dan keluar secara real-time.</p>
             </div>
             <div class="flex items-center gap-3">
-                <a href="{{ route('admin.bendahara.export') }}"
+                <a id="btnExport" href="{{ route('admin.bendahara.export') }}"
                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all">
                     <i class="fa-solid fa-file-export text-xs"></i>
                     <span>Export Data</span>
@@ -84,7 +84,7 @@
             <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
                 <div>
                     <h3 class="text-sm font-bold text-slate-900">Ringkasan Kas</h3>
-                    <p class="text-xs text-slate-400">Berdasarkan filter aktif.</p>
+                    <p class="text-xs text-slate-400">Berdasarkan rentang tanggal aktif.</p>
                 </div>
                 <div class="space-y-2.5 pt-2">
                     <div class="flex items-center justify-between">
@@ -164,7 +164,7 @@
                     <div>
                         <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Nominal
                             (Rp)</label>
-                        <input type="number" name="nominal" min="0" placeholder="0" value="{{ old('nominal') }}"
+                        <input type="number" name="nominal" min="0" step="0.01" placeholder="0" value="{{ old('nominal') }}"
                             required
                             class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all @error('nominal') border-rose-400 @enderror">
                         @error('nominal')
@@ -210,6 +210,17 @@
         (function() {
             const URL_INDEX = @json(route('admin.bendahara.index'));
             const URL_SUMMARY = @json(route('admin.bendahara.summary'));
+            const URL_EXPORT = @json(route('admin.bendahara.export'));
+
+            function escapeHtml(value) {
+                return String(value ?? '').replace(/[&<>"']/g, char => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;',
+                })[char]);
+            }
 
             function rupiah(n) {
                 const num = Number(n) || 0;
@@ -222,6 +233,18 @@
                     dari: document.getElementById('dariFilter').value || '',
                     sampai: document.getElementById('sampaiFilter').value || '',
                 });
+            }
+
+            function updateExportLink() {
+                const params = getFilters();
+                [...params.keys()].forEach(key => {
+                    if (!params.get(key)) {
+                        params.delete(key);
+                    }
+                });
+
+                const query = params.toString();
+                document.getElementById('btnExport').href = URL_EXPORT + (query ? '?' + query : '');
             }
 
             function updateRingkasan() {
@@ -279,13 +302,13 @@
                             const tr = document.createElement('tr');
                             tr.className = 'hover:bg-slate-50/60 transition-colors';
                             tr.innerHTML = `
-                        <td class="py-4 px-6 text-slate-600">${item.tanggal ?? '-'}</td>
+                        <td class="py-4 px-6 text-slate-600">${escapeHtml(item.tanggal ?? '-')}</td>
                         <td class="py-4 px-6 font-bold text-slate-800">
                             <div class="flex items-center gap-2.5">
                                 <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">
-                                    ${username.charAt(0).toUpperCase()}
+                                    ${escapeHtml(username.charAt(0).toUpperCase())}
                                 </div>
-                                <span>${username}</span>
+                                <span>${escapeHtml(username)}</span>
                             </div>
                         </td>
                         <td class="py-4 px-6">
@@ -294,11 +317,11 @@
                                 ${isMasuk ? 'Masuk' : 'Keluar'}
                             </span>
                         </td>
-                        <td class="py-4 px-6 text-slate-600">${item.keterangan ?? '-'}</td>
+                        <td class="py-4 px-6 text-slate-600">${escapeHtml(item.keterangan ?? '-')}</td>
                         <td class="py-4 px-6 text-right font-black ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
                             ${(isMasuk ? '+' : '-') + ' ' + rupiah(item.nominal)}
                         </td>
-                        <td class="py-4 px-6 text-right text-slate-400 text-[11px]">${item.created_at ?? '-'}</td>
+                        <td class="py-4 px-6 text-right text-slate-400 text-[11px]">${escapeHtml(item.created_at ?? '-')}</td>
                     `;
                             tbody.appendChild(tr);
                         });
@@ -313,11 +336,13 @@
             document.addEventListener('DOMContentLoaded', function() {
                 loadUangKas();
                 updateRingkasan();
+                updateExportLink();
 
                 ['tipeFilter', 'dariFilter', 'sampaiFilter'].forEach(id => {
                     document.getElementById(id).addEventListener('change', () => {
                         loadUangKas();
                         updateRingkasan();
+                        updateExportLink();
                     });
                 });
 
@@ -327,6 +352,7 @@
                     document.getElementById('sampaiFilter').value = '';
                     loadUangKas();
                     updateRingkasan();
+                    updateExportLink();
                 });
             });
         })();

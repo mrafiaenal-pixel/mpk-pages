@@ -22,7 +22,7 @@ class StoreBendaharaRequest extends FormRequest
     {
         return [
             'keterangan' => 'required|string|max:255',
-            'nominal' => 'required|integer|min:0',
+            'nominal' => 'required|numeric|min:0',
             'tipe' => 'required|in:masuk,keluar',
             'tanggal' => 'required|date',
         ];
@@ -36,7 +36,7 @@ class StoreBendaharaRequest extends FormRequest
         return [
             'keterangan.required' => 'Keterangan wajib diisi.',
             'nominal.required' => 'Nominal wajib diisi.',
-            'nominal.integer' => 'Nominal harus berupa angka.',
+            'nominal.numeric' => 'Nominal harus berupa angka.',
             'nominal.min' => 'Nominal minimal 0.',
             'tipe.required' => 'Jenis transaksi wajib dipilih.',
             'tipe.in' => 'Jenis transaksi harus masuk atau keluar.',

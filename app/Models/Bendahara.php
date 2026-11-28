@@ -27,6 +27,13 @@ class Bendahara extends Model
         'tanggal',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'tanggal' => 'date',
+        ];
+    }
+
     /**
      * Get the user who recorded this cash transaction.
      */
