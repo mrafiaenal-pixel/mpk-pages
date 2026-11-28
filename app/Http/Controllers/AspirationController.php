@@ -27,7 +27,9 @@ class AspirationController extends Controller
         ]);
 
         // Handle anonim checkbox
-        $namaPengirim = $request->boolean('is_anonim') ? 'Anonim' : ($validated['nama_pengirim'] ?: 'Siswa');
+        $namaPengirim = $request->boolean('is_anonim')
+            ? 'Anonim'
+            : (($validated['nama_pengirim'] ?? null) ?: 'Siswa');
 
         // Ensure category exists or create fallback if needed
         if (! KategoriAspirasi::where('kode_kategori', $validated['kode_kategori'])->exists()) {

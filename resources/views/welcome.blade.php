@@ -146,19 +146,41 @@
                 </p>
             </div>
 
+            @php
+                $sekbidIcons = [
+                    'fa-hands-praying',
+                    'fa-heart-circle-check',
+                    'fa-flag',
+                    'fa-trophy',
+                    'fa-seedling',
+                    'fa-laptop-code',
+                    'fa-book-open',
+                    'fa-leaf',
+                    'fa-palette',
+                    'fa-globe',
+                ];
+            @endphp
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-                @foreach ([['01', 'fa-hands-praying', 'Sekbid 1', 'Ketaqwaan terhadap Tuhan YME', 'Membina toleransi dan pelaksanaan ibadah bersama, perayaan hari besar keagamaan, serta kajian rohani.'], ['02', 'fa-heart-circle-check', 'Sekbid 2', 'Budi Pekerti Luhur & Karakter', 'Pengawalan Gerakan Disiplin Sekolah (GDS), pembiasaan 5S (Senyum, Salam, Sapa, Sopan, Santun).'], ['03', 'fa-flag', 'Sekbid 3', 'Wawasan Kebangsaan & Bela Negara', 'Pelaksanaan upacara bendera, pembinaan kepemimpinan (LDKS), dan penanaman jiwa patriotisme.'], ['04', 'fa-trophy', 'Sekbid 4', 'Prestasi Akademik, Seni & Olahraga', 'Fasilitasi kompetisi akademik, pentas seni sekolah, pekan olahraga, dan ajang kreativitas siswa.']] as $sekbidCard)
+                @forelse($sekbids as $sekbid)
                     <article class="mk-card mk-reveal" data-delay="{{ $loop->iteration % 4 }}">
                         <div class="mk-card__top">
-                            <span class="mk-index">{{ $sekbidCard[0] }}</span>
-                            <i class="fa-solid {{ $sekbidCard[1] }}"></i>
+                            <span class="mk-index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                            <i class="fa-solid {{ $sekbidIcons[$loop->index % count($sekbidIcons)] }}"></i>
                         </div>
                         <span
-                            class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b8cff]">{{ $sekbidCard[2] }}</span>
-                        <h3 class="mk-card__title mt-1 mb-2">{{ $sekbidCard[3] }}</h3>
-                        <p class="mk-card__text">{{ $sekbidCard[4] }}</p>
+                            class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b8cff]">Sekbid {{ $loop->iteration }}</span>
+                        <h3 class="mk-card__title mt-1 mb-2">{{ $sekbid->nama_sekbid }}</h3>
+                        <p class="mk-card__text">
+                            @forelse($sekbid->members as $member)
+                                {{ $member->nama_anggota }}{{ $loop->last ? '' : ', ' }}
+                            @empty
+                                Belum ada anggota terdaftar.
+                            @endforelse
+                        </p>
                     </article>
-                @endforeach
+                @empty
+                    <div class="mk-empty sm:col-span-2 lg:col-span-4">Belum ada seksi bidang yang didaftarkan.</div>
+                @endforelse
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
@@ -190,7 +212,7 @@
 
             <div class="mk-metrics mk-reveal" data-delay="2">
                 <div class="mk-metric">
-                    <span class="mk-metric__value">10</span>
+                    <span class="mk-metric__value">{{ $sekbids->count() }}</span>
                     <span class="mk-metric__label">Total Seksi Bidang</span>
                 </div>
                 <div class="mk-metric">
@@ -234,107 +256,38 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <article x-show="activeFilter === 'semua' || activeFilter === 'terlaksana'" x-cloak
-                    class="mk-card mk-progja mk-reveal">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="mk-status mk-status--todo">Sekbid 1</span>
-                        <span class="mk-status mk-status--done"><i class="fa-solid fa-circle-check text-[9px]"></i>
-                            Terlaksana</span>
-                    </div>
-                    <h3 class="mk-card__title mt-6">Peringatan Hari Besar Islam (PHBI)</h3>
-                    <p class="mk-card__text">Peringatan Maulid Nabi dan kajian akbar yang dihadiri oleh seluruh siswa,
-                        guru, dan komite sekolah.</p>
-                    <div
-                        class="mt-auto pt-5 flex items-center justify-between border-t border-white/8 text-[10px] font-bold text-[#706d6a]">
-                        <span><i class="fa-solid fa-calendar mr-1"></i> September 2026</span>
-                        <span class="text-[#5b8cff]">Nilai: Sangat Baik</span>
-                    </div>
-                </article>
-
-                <article x-show="activeFilter === 'semua' || activeFilter === 'sedang_berjalan'" x-cloak
-                    class="mk-card mk-progja mk-reveal" data-delay="1">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="mk-status mk-status--todo">Sekbid 3</span>
-                        <span class="mk-status mk-status--run"><i class="fa-solid fa-spinner text-[9px]"></i>
-                            Berjalan</span>
-                    </div>
-                    <h3 class="mk-card__title mt-6">Latihan Dasar Kepemimpinan (LDK)</h3>
-                    <p class="mk-card__text">Penggemblengan mental dan wawasan manajemen organisasi bagi calon pengurus
-                        OSIS dan {{ $site->singkatan }} periode baru.</p>
-                    <div
-                        class="mt-auto pt-5 flex items-center justify-between border-t border-white/8 text-[10px] font-bold text-[#706d6a]">
-                        <span><i class="fa-solid fa-calendar mr-1"></i> Sedang Berlangsung</span>
-                        <span class="text-[#5b8cff]">Nilai: Baik</span>
-                    </div>
-                </article>
-
-                <article x-show="activeFilter === 'semua' || activeFilter === 'terlaksana'" x-cloak
-                    class="mk-card mk-progja mk-reveal" data-delay="2">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="mk-status mk-status--todo">Sekbid 4</span>
-                        <span class="mk-status mk-status--done"><i class="fa-solid fa-circle-check text-[9px]"></i>
-                            Terlaksana</span>
-                    </div>
-                    <h3 class="mk-card__title mt-6">Pekan Olahraga & Seni (Porseni)</h3>
-                    <p class="mk-card__text">Turnamen futsal, basket, tari kreasi, dan vokal antarkelas yang berjalan
-                        lancar dan suportif.</p>
-                    <div
-                        class="mt-auto pt-5 flex items-center justify-between border-t border-white/8 text-[10px] font-bold text-[#706d6a]">
-                        <span><i class="fa-solid fa-calendar mr-1"></i> Agustus 2026</span>
-                        <span class="text-[#5b8cff]">Nilai: Sangat Baik</span>
-                    </div>
-                </article>
-
-                <article x-show="activeFilter === 'semua' || activeFilter === 'terlaksana'" x-cloak
-                    class="mk-card mk-progja mk-reveal">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="mk-status mk-status--todo">Sekbid 8</span>
-                        <span class="mk-status mk-status--done"><i class="fa-solid fa-circle-check text-[9px]"></i>
-                            Terlaksana</span>
-                    </div>
-                    <h3 class="mk-card__title mt-6">Bakti Sosial & Gerakan Sekolah Hijau</h3>
-                    <p class="mk-card__text">Pembagian 200 paket sembako kepada masyarakat prasejahtera dan pemilahan bank
-                        sampah sekolah.</p>
-                    <div
-                        class="mt-auto pt-5 flex items-center justify-between border-t border-white/8 text-[10px] font-bold text-[#706d6a]">
-                        <span><i class="fa-solid fa-calendar mr-1"></i> Juli 2026</span>
-                        <span class="text-[#5b8cff]">Nilai: Sangat Baik</span>
-                    </div>
-                </article>
-
-                <article x-show="activeFilter === 'semua' || activeFilter === 'terlaksana'" x-cloak
-                    class="mk-card mk-progja mk-reveal" data-delay="1">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="mk-status mk-status--todo">Sekbid 9</span>
-                        <span class="mk-status mk-status--done"><i class="fa-solid fa-circle-check text-[9px]"></i>
-                            Terlaksana</span>
-                    </div>
-                    <h3 class="mk-card__title mt-6">Workshop Literasi Digital & Konten</h3>
-                    <p class="mk-card__text">Pelatihan videografi, copywriting, dan etika bermedia sosial untuk seluruh
-                        perwakilan kelas.</p>
-                    <div
-                        class="mt-auto pt-5 flex items-center justify-between border-t border-white/8 text-[10px] font-bold text-[#706d6a]">
-                        <span><i class="fa-solid fa-calendar mr-1"></i> Juni 2026</span>
-                        <span class="text-[#5b8cff]">Nilai: Baik</span>
-                    </div>
-                </article>
-
-                <article x-show="activeFilter === 'semua' || activeFilter === 'sedang_berjalan'" x-cloak
-                    class="mk-card mk-progja mk-reveal" data-delay="2">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="mk-status mk-status--todo">Sekbid 10</span>
-                        <span class="mk-status mk-status--run"><i class="fa-solid fa-spinner text-[9px]"></i>
-                            Berjalan</span>
-                    </div>
-                    <h3 class="mk-card__title mt-6">English Club & Gelar Wicara</h3>
-                    <p class="mk-card__text">Program penguatan speaking dan debat bahasa Inggris mingguan di perpustakaan
-                        sekolah.</p>
-                    <div
-                        class="mt-auto pt-5 flex items-center justify-between border-t border-white/8 text-[10px] font-bold text-[#706d6a]">
-                        <span><i class="fa-solid fa-calendar mr-1"></i> Rutin Setiap Rabu</span>
-                        <span class="text-[#5b8cff]">Nilai: Baik</span>
-                    </div>
-                </article>
+                @forelse($progjas as $progja)
+                    @php
+                        $progjaSelesai = in_array($progja->status_progja, ['terlaksana', 'selesai'], true);
+                        $progjaBerjalan = in_array($progja->status_progja, ['sedang_berjalan', 'berjalan'], true);
+                        $filterProgja = $progjaBerjalan ? 'sedang_berjalan' : 'terlaksana';
+                    @endphp
+                    <article x-show="activeFilter === 'semua' || activeFilter === '{{ $filterProgja }}'" x-cloak
+                        class="mk-card mk-progja mk-reveal">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="mk-status mk-status--todo">Program Kerja</span>
+                            @if($progjaSelesai)
+                                <span class="mk-status mk-status--done"><i
+                                        class="fa-solid fa-circle-check text-[9px]"></i> Terlaksana</span>
+                            @elseif($progjaBerjalan)
+                                <span class="mk-status mk-status--run"><i
+                                        class="fa-solid fa-spinner text-[9px]"></i> Berjalan</span>
+                            @else
+                                <span class="mk-status mk-status--todo">Rencana</span>
+                            @endif
+                        </div>
+                        <h3 class="mk-card__title mt-6">{{ $progja->nama_progja }}</h3>
+                        <p class="mk-card__text">{{ $progja->deskripsi_progja }}</p>
+                        <div
+                            class="mt-auto pt-5 flex items-center justify-between border-t border-white/8 text-[10px] font-bold text-[#706d6a]">
+                            <span><i class="fa-solid fa-calendar mr-1"></i>
+                                {{ $progja->created_at?->translatedFormat('F Y') ?? '-' }}</span>
+                            <span class="text-[#5b8cff]">Publikasi {{ $site->singkatan }}</span>
+                        </div>
+                    </article>
+                @empty
+                    <div class="mk-empty md:col-span-3">Belum ada program kerja yang dipublikasikan.</div>
+                @endforelse
             </div>
         </div>
     </section>
