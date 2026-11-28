@@ -10,6 +10,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCalonRequest extends FormRequest
 {
+    public function __construct(private readonly SiteSettings $site) {}
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -45,7 +47,7 @@ class StoreCalonRequest extends FormRequest
                     return;
                 }
 
-                $maksimal = SiteSettings::resolve()->maksimalCalon;
+                $maksimal = $this->site->maksimalCalon;
                 if (CalonPemilu::count() >= $maksimal) {
                     $validator->errors()->add('nama_calon', "Kuota calon sudah penuh ({$maksimal} calon). Tambah kuota di pengaturan.");
                 }

@@ -13,7 +13,7 @@
             <div>
                 <h1 class="text-2xl font-black text-slate-900 tracking-tight">Anggota</h1>
                 <p class="text-xs text-slate-500 mt-1">
-                    Kelola anggota seksi bidang secara terpisah dari struktur pengurus MPR.
+                    Kelola anggota seksi bidang secara terpisah dari struktur pengurus {{ $site->singkatan }}.
                 </p>
             </div>
             <div class="flex items-center gap-2">
@@ -23,7 +23,7 @@
                 <a href="{{ route('admin.pengaturan.index') }}"
                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition-all">
                     <i class="fa-solid fa-id-card text-slate-500"></i>
-                    <span>Profil MPR</span>
+                    <span>Profil {{ $site->singkatan }}</span>
                 </a>
             </div>
         </div>
@@ -84,7 +84,7 @@
         <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div class="px-5 sm:px-6 py-4 border-b border-slate-100">
                 <h2 class="text-sm font-black text-slate-900">Daftar Anggota per Seksi Bidang</h2>
-                <p class="text-[11px] text-slate-400 mt-0.5">Anggota di sini tidak memengaruhi profil pengurus MPR.</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Anggota di sini tidak memengaruhi profil pengurus {{ $site->singkatan }}.</p>
             </div>
 
             <div class="divide-y divide-slate-100">

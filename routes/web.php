@@ -73,7 +73,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::post('/pemilu/vote', [PemiluController::class, 'vote'])->name('pemilu.vote');
 });
 
-// Profil MPR dan anggota: ketua & komc (admin otomatis diizinkan oleh middleware role)
+// Profil organisasi dan anggota: ketua & komc (admin otomatis diizinkan oleh middleware role)
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:ketua,komc'])->group(function () {
     Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
     Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');

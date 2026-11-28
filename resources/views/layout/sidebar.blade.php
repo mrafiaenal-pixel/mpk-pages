@@ -129,7 +129,7 @@
             <a href="{{ route('admin.pengaturan.index') }}"
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('admin.pengaturan*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
                 <i class="fa-solid fa-gear w-5 text-center text-sm {{ request()->routeIs('admin.pengaturan*') ? 'text-white' : 'text-slate-400' }}"></i>
-                <span>Profil MPR</span>
+                <span>Profil {{ $site->singkatan }}</span>
             </a>
             <a href="{{ route('admin.calon.index') }}"
                class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all {{ request()->routeIs('admin.calon*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">

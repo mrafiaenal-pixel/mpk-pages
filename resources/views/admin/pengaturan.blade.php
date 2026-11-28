@@ -1,6 +1,6 @@
 @extends('layout.admin')
 
-@section('title', 'Profil MPR')
+@section('title', 'Profil '.$site->singkatan)
 
 @section('content')
     @php
@@ -16,15 +16,23 @@
             'jabatan_pengurus' => $pengurus->jabatan_pengurus,
             'komisi_pengurus' => $pengurus->komisi_pengurus,
         ])->all());
+
+        $pilihanBagian = collect(['Pimpinan Inti'])
+            ->concat($site->komisi->pluck('nama'))
+            ->concat(collect($daftarPengurus)->pluck('komisi_pengurus'))
+            ->filter(fn ($nama): bool => filled($nama))
+            ->unique()
+            ->values()
+            ->all();
     @endphp
 
     <div class="space-y-6" x-data="{ pengurus: @js($daftarPengurus) }">
         <!-- Page Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Profil MPR</h1>
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Profil {{ $site->singkatan }}</h1>
                 <p class="text-xs text-slate-500 mt-1">
-                    Atur identitas, visi misi, tiga komisi (A, B, C), dan struktur pengurus MPR yang tampil di seluruh portal.
+                    Atur identitas, visi misi, tiga komisi (A, B, C), dan struktur pengurus {{ $site->singkatan }} yang tampil di seluruh portal.
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -207,15 +215,20 @@
                             <i class="fa-solid fa-users-gear text-sm"></i>
                         </div>
                         <div>
-                            <h2 class="text-sm font-black text-slate-900">Struktur Pengurus MPR</h2>
-                            <p class="text-[11px] text-slate-400">Tambah, ubah, atau hapus pengurus MPR sesuai periode masa bakti.</p>
+                            <h2 class="text-sm font-black text-slate-900">Struktur Pengurus {{ $site->singkatan }}</h2>
+                            <p class="text-[11px] text-slate-400">Tambah, ubah, atau hapus pengurus {{ $site->singkatan }} sesuai periode masa bakti.</p>
                         </div>
                     </div>
-                    <button type="button" @click="pengurus.push({ id: '', nama_pengurus: '', jabatan_pengurus: '', komisi_pengurus: 'Pimpinan Inti' })"
-                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all cursor-pointer">
-                        <i class="fa-solid fa-plus text-[10px]"></i>
-                        <span>Tambah Pengurus</span>
-                    </button>
+                    <div class="flex items-center gap-3">
+                        <span class="text-[11px] font-bold text-slate-400" x-text="pengurus.length + ' / 30 Pengurus'"></span>
+                        <button type="button"
+                            @click="pengurus.push({ id: '', nama_pengurus: '', jabatan_pengurus: '', komisi_pengurus: 'Pimpinan Inti' })"
+                            :disabled="pengurus.length >= 30"
+                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-plus text-[10px]"></i>
+                            <span>Tambah Pengurus</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="space-y-3">
@@ -238,10 +251,9 @@
                                 <label class="block text-[10px] font-bold text-slate-400 mb-1">Bagian</label>
                                 <select :name="'pengurus[' + index + '][komisi_pengurus]'" x-model="item.komisi_pengurus" required
                                     class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-hidden focus:border-blue-500">
-                                    <option value="Pimpinan Inti">Pimpinan Inti</option>
-                                    <option value="Komisi A">Komisi A</option>
-                                    <option value="Komisi B">Komisi B</option>
-                                    <option value="Komisi C">Komisi C</option>
+                                    @foreach ($pilihanBagian as $namaBagian)
+                                        <option value="{{ $namaBagian }}">{{ $namaBagian }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                             <div class="sm:col-span-1 flex items-end justify-end">

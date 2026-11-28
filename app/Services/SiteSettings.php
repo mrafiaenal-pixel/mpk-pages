@@ -49,13 +49,27 @@ final class SiteSettings
         $visiMisi = VissionMission::first();
         $pengurus = ProfilKepengurusan::query()->orderBy('id')->get();
 
-        $komisi = collect(is_array($profil?->komisi) ? $profil->komisi : self::KOMISI_DEFAULT)
-            ->filter(fn (mixed $item): bool => is_array($item) && filled($item['kode'] ?? null))
-            ->values();
+        $komisiTersimpan = [];
+        foreach (is_array($profil?->komisi) ? $profil->komisi : [] as $item) {
+            if (! is_array($item) || ! filled($item['kode'] ?? null)) {
+                continue;
+            }
 
-        if ($komisi->isEmpty()) {
-            $komisi = collect(self::KOMISI_DEFAULT);
+            $kode = strtoupper((string) $item['kode']);
+            if (in_array($kode, ['A', 'B', 'C'], true)) {
+                $komisiTersimpan[$kode] = $item;
+            }
         }
+
+        $komisi = collect(self::KOMISI_DEFAULT)->map(function (array $default) use ($komisiTersimpan): array {
+            $item = $komisiTersimpan[$default['kode']] ?? [];
+
+            return [
+                'kode' => $default['kode'],
+                'nama' => filled($item['nama'] ?? null) ? (string) $item['nama'] : $default['nama'],
+                'deskripsi' => filled($item['deskripsi'] ?? null) ? (string) $item['deskripsi'] : $default['deskripsi'],
+            ];
+        });
 
         $misi = collect(preg_split('/\r?\n/', trim((string) ($visiMisi?->misi ?? ''))) ?: [])
             ->map(fn (string $line): string => trim($line))

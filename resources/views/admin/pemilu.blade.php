@@ -13,7 +13,7 @@
             <div>
                 <h1 class="text-2xl font-black text-slate-900 tracking-tight">Kelola Calon Pemilu</h1>
                 <p class="text-xs text-slate-500 mt-1">
-                    Tambah dan ubah calon beserta fotonya. Kuota maksimal diatur di halaman Profil MPR.
+                    Tambah dan ubah calon beserta fotonya. Kuota maksimal diatur di halaman Profil {{ $site->singkatan }}.
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">

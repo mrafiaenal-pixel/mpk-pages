@@ -27,6 +27,12 @@ class PengaturanController extends Controller
     {
         $data = $request->validated();
 
+        $komisiDiterima = collect($data['komisi'])->keyBy('kode');
+        $data['komisi'] = collect(['A', 'B', 'C'])
+            ->map(fn (string $kode): array => (array) $komisiDiterima->get($kode))
+            ->values()
+            ->all();
+
         DB::transaction(function () use ($data): void {
             $profil = SchoolProfile::firstOrNew([]);
             $profil->fill([
@@ -35,7 +41,7 @@ class PengaturanController extends Controller
                 'nama_mpk' => $data['singkatan'],
                 'nama_lengkap' => $data['nama_lengkap'],
                 'descripsi_profile' => $data['descripsi_profile'] ?? null,
-                'komisi' => array_values($data['komisi']),
+                'komisi' => $data['komisi'],
                 'maksimal_calon' => $data['maksimal_calon'],
             ]);
             $profil->save();
@@ -45,6 +51,7 @@ class PengaturanController extends Controller
                 'visi' => $data['visi'],
                 'misi' => implode("\n", array_values(array_filter(
                     array_map('trim', preg_split('/\r?\n/', $data['misi']) ?: []),
+                    fn (string $line): bool => $line !== '',
                 ))),
             ]);
             $visiMisi->save();

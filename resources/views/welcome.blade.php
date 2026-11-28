@@ -405,7 +405,7 @@
                                         yang masuk.</small></div>
                             </li>
                             <li><span>2</span>
-                                <div><b>Musyawarah & Advokasi</b><small>Komisi A menyampaikan dalam rapat komisi bersama
+                                <div><b>Musyawarah & Advokasi</b><small>{{ $site->komisi->firstWhere('kode', 'A')['nama'] ?? 'Komisi A' }} menyampaikan dalam rapat komisi bersama
                                         OSIS atau Pembina.</small></div>
                             </li>
                             <li><span>3</span>
