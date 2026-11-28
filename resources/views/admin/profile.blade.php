@@ -3,20 +3,6 @@
 @section('title', 'Edit Profile')
 
 @section('content')
-@php
-    $roleLabel = match($userRole) {
-        'admin' => 'Administrator',
-        'guru' => 'Guru Pembina',
-        'ketua' => 'Ketua Umum',
-        'komc' => 'Komisi C',
-        'koma' => 'Komisi A',
-        'komb' => 'Komisi B',
-        'bendahara' => 'Bendahara',
-        'anggota' => 'Anggota OSIS',
-        default => ucfirst($userRole),
-    };
-@endphp
-
 <div class="space-y-8">
     <!-- Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -25,7 +11,7 @@
             <p class="text-xs text-slate-500 mt-1">Perbarui informasi akun dan keamanan password Anda.</p>
         </div>
         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
-            <i class="fa-solid fa-user-gear"></i> {{ $roleLabel }}
+            <i class="fa-solid fa-user-gear"></i> {{ $userRole }}
         </span>
     </div>
 
@@ -85,7 +71,7 @@
                 <!-- Role -->
                 <div class="space-y-1.5 sm:col-span-2">
                     <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Role</label>
-                    <input type="text" value="{{ $roleLabel }}" disabled
+                    <input type="text" value="{{ $userRole }}" disabled
                         class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-500 cursor-not-allowed">
                 </div>
 
@@ -153,7 +139,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Role</span>
-                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold border border-blue-200">{{ $roleLabel }}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold border border-blue-200">{{ $userRole }}</span>
                 </div>
             </div>
 

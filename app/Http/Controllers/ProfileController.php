@@ -19,7 +19,7 @@ class ProfileController extends Controller
 
         return view('admin.profile', [
             'user' => $user,
-            'userRole' => $user->role,
+            'userRole' => $user->roleLabel(),
         ]);
     }
 
@@ -35,16 +35,19 @@ class ProfileController extends Controller
             'new_password' => 'nullable|string|min:6|confirmed',
         ]);
 
-        // Update basic info
+        // Periksa password lama sebelum mengubah atribut apa pun.
+        if (! empty($validated['new_password'])
+            && (empty($validated['current_password']) || ! Hash::check($validated['current_password'], $user->password))) {
+            return back()
+                ->withErrors(['current_password' => 'Password lama tidak cocok.'])
+                ->withInput($request->except(['current_password', 'new_password', 'new_password_confirmation']));
+        }
+
         $user->username = $validated['username'];
         $user->nama_lengkap = $validated['nama_lengkap'] ?? $user->nama_lengkap;
         $user->email = $validated['email'];
 
-        // Update password if provided
         if (! empty($validated['new_password'])) {
-            if (empty($validated['current_password']) || ! Hash::check($validated['current_password'], $user->password)) {
-                return back()->withErrors(['current_password' => 'Password lama tidak cocok.']);
-            }
             $user->password = Hash::make($validated['new_password']);
         }
 
