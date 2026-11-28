@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Assesment;
 use App\Services\PenilaianFilter;
 use App\Services\PenilaiSkor;
-use Barryvdh\LaravelDompdf\Pdf;
+use Barryvdh\DomPDF\PDF as Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -22,8 +22,10 @@ class RekapController extends Controller
         $user = $request->user();
 
         $penilaians = $this->filter->build($request, $user)
-            ->with(['aspect', 'divisionMember.division'])
+            ->with(['aspect', 'divisionMember.division', 'user'])
             ->get();
+
+        $divisiId = $request->filled('divisi') ? (int) $request->input('divisi') : null;
 
         return view('admin.rekap', [
             'statistikSekbid' => $this->rekapPerSekbid($penilaians),
@@ -31,6 +33,8 @@ class RekapController extends Controller
             'trenBulanan' => $this->trenBulanan($penilaians),
             'anggotaTeratas' => $this->anggotaTeratas($penilaians),
             'divisiList' => $this->filter->divisiTersedia($user),
+            'anggotaList' => $this->filter->anggotaTersedia($user, $divisiId),
+            'penilaiList' => $this->filter->penilaiTersedia($user),
             'filterAktif' => $this->filter->parameterAktif($request),
             'totalPenilaian' => $penilaians->count(),
         ]);
@@ -79,21 +83,15 @@ class RekapController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        $statistik = $this->rekapPerSekbid(
-            $this->filter->build($request, $request->user())->with(['aspect', 'divisionMember.division'])->get()
-        );
-        $aspek = $this->rekapPerAspek(
-            $this->filter->build($request, $request->user())->with(['aspect'])->get()
-        );
-        $tren = $this->trenBulanan(
-            $this->filter->build($request, $request->user())->with(['aspect'])->get()
-        );
+        $penilaians = $this->filter->build($request, $request->user())
+            ->with(['aspect', 'divisionMember.division', 'user'])
+            ->get();
 
         $pdf = app(Pdf::class)
             ->loadView('admin.rekap-pdf', [
-                'statistikSekbid' => $statistik,
-                'statistikAspek' => $aspek,
-                'trenBulanan' => $tren,
+                'statistikSekbid' => $this->rekapPerSekbid($penilaians),
+                'statistikAspek' => $this->rekapPerAspek($penilaians),
+                'trenBulanan' => $this->trenBulanan($penilaians),
                 'filterAktif' => $this->filter->parameterAktif($request),
                 'generatedAt' => now()->translatedFormat('d M Y, H:i'),
             ])
@@ -144,17 +142,21 @@ class RekapController extends Controller
 
         return collect(PenilaiSkor::aspekKeys())
             ->map(function (string $aspek) use ($aspekTersedia): array {
-                $jumlah = $aspekTersedia
-                    ->map(fn ($a): int => PenilaiSkor::poinAspek($aspek, $a->{$aspek}))
-                    ->filter(fn (int $poin): bool => $poin > 0);
+                $poin = $aspekTersedia
+                    ->filter(function ($item) use ($aspek): bool {
+                        $opsi = $item->{$aspek};
+
+                        return $opsi !== null && array_key_exists($opsi, PenilaiSkor::RUBRIK[$aspek]);
+                    })
+                    ->map(fn ($item): int => PenilaiSkor::poinAspek($aspek, $item->{$aspek}));
 
                 $maksimum = max(PenilaiSkor::RUBRIK[$aspek]);
 
                 return [
                     'key' => $aspek,
                     'label' => PenilaiSkor::LABEL_ASPEK[$aspek],
-                    'rata' => $jumlah->isEmpty() ? 0.0 : round($jumlah->avg() / $maksimum * 100, 2),
-                    'jumlah' => $aspekTersedia->count(),
+                    'rata' => $poin->isEmpty() ? 0.0 : round($poin->avg() / $maksimum * 100, 2),
+                    'jumlah' => $poin->count(),
                 ];
             });
     }
@@ -170,6 +172,7 @@ class RekapController extends Controller
         return $penilaians
             ->filter(fn ($item): bool => $item->aspect?->tanggal_penilaian !== null)
             ->groupBy(fn ($item): string => $item->aspect->tanggal_penilaian->format('Y-m'))
+            ->sortBy(fn (Collection $grup, string $kunci): string => $kunci)
             ->map(function (Collection $grup): array {
                 $nilai = $grup->pluck('aspect')->filter()->pluck('nilai')->filter(fn ($n): bool => $n !== null);
 
@@ -179,7 +182,6 @@ class RekapController extends Controller
                     'jumlah' => $nilai->count(),
                 ];
             })
-            ->sortBy('periode')
             ->values();
     }
 

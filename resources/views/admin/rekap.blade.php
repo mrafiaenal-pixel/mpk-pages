@@ -9,19 +9,32 @@
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">Rekap Visual Penilaian OSIS</h1>
             <p class="text-xs text-slate-500 mt-1">Rata-rata nilai seluruh input penilaian, dikelompokkan per sekbid, per aspek, dan per bulan.</p>
         </div>
-        <a href="{{ route('admin.rekap.export', request()->query()) }}"
-           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition-all">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i>
-            <span>Export Excel</span>
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.rekap.export', request()->query()) }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition-all">
+                <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                <span>Export Excel</span>
+            </a>
+            <a href="{{ route('admin.rekap.export.pdf', request()->query()) }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition-all">
+                <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                <span>Export PDF</span>
+            </a>
+        </div>
     </div>
 
     <!-- Filter -->
     <form method="GET" action="{{ route('admin.rekap') }}"
-          class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div class="sm:col-span-2">
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">Divisi / Sekbid</label>
-            <select name="divisi" onchange="this.form.submit()"
+          class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-3">
+        <div class="sm:col-span-2 lg:col-span-2">
+            <label for="rekapCari" class="block text-[11px] font-bold text-slate-500 mb-1">Cari</label>
+            <input id="rekapCari" type="text" name="q" value="{{ $filterAktif['q'] ?? '' }}"
+                   placeholder="Nama anggota atau {{ $site->singkatan }} penilai..."
+                   class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
+        </div>
+        <div>
+            <label for="rekapDivisi" class="block text-[11px] font-bold text-slate-500 mb-1">Divisi / Sekbid</label>
+            <select id="rekapDivisi" name="divisi" onchange="this.form.submit()"
                     @disabled(auth()->user()->isDivisionScoped())
                     class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white disabled:opacity-60">
                 <option value="">Semua Divisi</option>
@@ -31,31 +44,51 @@
             </select>
         </div>
         <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">Dari</label>
-            <input type="date" name="dari" value="{{ $filterAktif['dari'] ?? '' }}"
+            <label for="rekapAnggota" class="block text-[11px] font-bold text-slate-500 mb-1">Anggota</label>
+            <select id="rekapAnggota" name="anggota" onchange="this.form.submit()"
+                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
+                <option value="">Semua Anggota</option>
+                @foreach($anggotaList as $anggota)
+                    <option value="{{ $anggota->id }}" @selected(($filterAktif['anggota'] ?? null) == $anggota->id)>{{ $anggota->nama_anggota }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="rekapPenilai" class="block text-[11px] font-bold text-slate-500 mb-1">Penilai</label>
+            <select id="rekapPenilai" name="penilai" onchange="this.form.submit()"
+                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
+                <option value="">Semua Penilai</option>
+                @foreach($penilaiList as $penilai)
+                    <option value="{{ $penilai->id_users }}" @selected(($filterAktif['penilai'] ?? null) == $penilai->id_users)>{{ $penilai->username }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="rekapDari" class="block text-[11px] font-bold text-slate-500 mb-1">Dari</label>
+            <input id="rekapDari" type="date" name="dari" value="{{ $filterAktif['dari'] ?? '' }}"
                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
         </div>
         <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">Sampai</label>
-            <input type="date" name="sampai" value="{{ $filterAktif['sampai'] ?? '' }}"
+            <label for="rekapSampai" class="block text-[11px] font-bold text-slate-500 mb-1">Sampai</label>
+            <input id="rekapSampai" type="date" name="sampai" value="{{ $filterAktif['sampai'] ?? '' }}"
                    class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden focus:border-blue-500 focus:bg-white">
         </div>
-        <div class="sm:col-span-4 flex items-center gap-2">
-            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">
-                <i class="fa-solid fa-filter mr-1"></i>Terapkan
+        <div class="sm:col-span-2 lg:col-span-2 flex items-center gap-2">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs cursor-pointer">
+                <i class="fa-solid fa-filter mr-1"></i>Terapkan Filter
             </button>
             @if(count($filterAktif) > 0)
                 <a href="{{ route('admin.rekap') }}" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50">Reset</a>
             @endif
-            <span class="text-[11px] text-slate-400 font-medium">Total {{ $totalPenilaian }} data penilaian dalam rentang ini.</span>
         </div>
+        <p class="sm:col-span-2 lg:col-span-8 text-[11px] text-slate-400 font-medium">Total {{ $totalPenilaian }} data penilaian sesuai filter yang diterapkan.</p>
     </form>
 
     @if($totalPenilaian === 0)
         <div class="p-10 text-center bg-white rounded-2xl border border-slate-200/80 shadow-xs">
             <i class="fa-solid fa-chart-column text-3xl text-slate-300"></i>
             <p class="text-sm font-bold text-slate-700 mt-3">Tidak ada data penilaian untuk ditampilkan</p>
-            <p class="text-xs text-slate-400 mt-1">Coba ubah filter divisi atau rentang tanggal.</p>
+            <p class="text-xs text-slate-400 mt-1">Coba ubah filter yang diterapkan.</p>
         </div>
     @else
         <!-- Kartu Ringkasan -->

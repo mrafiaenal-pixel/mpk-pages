@@ -167,6 +167,151 @@ class PenilaianFilterExportTest extends TestCase
         $this->assertStringContainsString('Sekbid 8', $response->streamedContent());
     }
 
+    public function test_rekap_memiliki_filter_sama_dengan_halaman_penilaian(): void
+    {
+        $this->buatPenilaian($this->divisiSembilan->id, 'Rizky Pratama');
+        $this->buatPenilaian($this->divisiDelapan->id, 'Zahra Kamila', penilai: $this->rafi);
+
+        $this->actingAs($this->ketuaMpk)
+            ->get(route('admin.rekap'))
+            ->assertOk()
+            ->assertSee('name="q"', false)
+            ->assertSee('name="divisi"', false)
+            ->assertSee('name="anggota"', false)
+            ->assertSee('name="penilai"', false)
+            ->assertSee('name="dari"', false)
+            ->assertSee('name="sampai"', false)
+            ->assertViewHas('anggotaList')
+            ->assertViewHas('penilaiList');
+
+        $this->actingAs($this->ketuaMpk)
+            ->get(route('admin.rekap', ['q' => 'Zahra']))
+            ->assertOk()
+            ->assertViewHas('totalPenilaian', 1)
+            ->assertViewHas('anggotaTeratas', fn ($rows): bool => $rows->pluck('nama')->all() === ['Zahra Kamila']);
+
+        $this->actingAs($this->ketuaMpk)
+            ->get(route('admin.rekap', ['penilai' => $this->rafi->id_users]))
+            ->assertOk()
+            ->assertViewHas('totalPenilaian', 1)
+            ->assertViewHas('anggotaTeratas', fn ($rows): bool => $rows->pluck('nama')->all() === ['Zahra Kamila']);
+    }
+
+    public function test_rekap_pdf_memuat_sekbid_aspek_tren_dan_filter(): void
+    {
+        $this->buatPenilaian($this->divisiDelapan->id, 'Zahra Kamila', now()->parse('2026-01-15'));
+
+        $response = $this->actingAs($this->ketuaMpk)
+            ->get(route('admin.rekap.export.pdf', ['q' => 'Zahra']));
+
+        $response->assertOk()->assertDownload();
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+
+        $html = view('admin.rekap-pdf', [
+            'statistikSekbid' => collect([[
+                'nama' => 'Sekbid 8: Sastra & Lingkungan',
+                'jumlah_anggota' => 1,
+                'jumlah_penilaian' => 1,
+                'rata_nilai' => 100.0,
+                'tertinggi' => 100.0,
+                'terendah' => 100.0,
+                'predikat' => 'Sangat Baik',
+            ]]),
+            'statistikAspek' => collect([[
+                'label' => 'Keaktifan GDS',
+                'rata' => 100.0,
+                'jumlah' => 1,
+            ]]),
+            'trenBulanan' => collect([[
+                'periode' => 'Jan 2026',
+                'rata_nilai' => 100.0,
+                'jumlah' => 1,
+            ]]),
+            'filterAktif' => ['q' => 'Zahra'],
+            'generatedAt' => '28 Nov 2026, 10:00',
+        ])->render();
+
+        $this->assertStringContainsString('Rata-rata Nilai per Seksi Bidang', $html);
+        $this->assertStringContainsString('Rata-rata per Aspek (Skala 0-100)', $html);
+        $this->assertStringContainsString('Tren Bulanan', $html);
+        $this->assertStringContainsString('Pencarian:', $html);
+        $this->assertStringNotContainsString('{{', $html);
+    }
+
+    public function test_tren_bulanan_rekap_diurutkan_secara_kronologis(): void
+    {
+        $this->buatPenilaian($this->divisiDelapan->id, 'Maret', now()->parse('2026-03-10'));
+        $this->buatPenilaian($this->divisiDelapan->id, 'Januari', now()->parse('2026-01-10'));
+        $this->buatPenilaian($this->divisiDelapan->id, 'Februari', now()->parse('2026-02-10'));
+
+        $this->actingAs($this->ketuaMpk)
+            ->get(route('admin.rekap'))
+            ->assertOk()
+            ->assertViewHas('trenBulanan', fn ($rows): bool => $rows->pluck('periode')->all() === ['Jan 2026', 'Feb 2026', 'Mar 2026']);
+    }
+
+    public function test_rata_rata_aspek_menghitung_nilai_nol_dan_jumlah_yang_benar(): void
+    {
+        $this->buatPenilaian(
+            $this->divisiDelapan->id,
+            'Nilai Nol',
+            overrides: ['keaktifan_gds' => 'tidak hadir'],
+        );
+
+        $this->actingAs($this->ketuaMpk)
+            ->get(route('admin.rekap'))
+            ->assertOk()
+            ->assertViewHas('statistikAspek', function ($rows): bool {
+                $aspek = $rows->firstWhere('key', 'keaktifan_gds');
+
+                return $aspek !== null
+                    && $aspek['jumlah'] === 1
+                    && abs((float) $aspek['rata']) < 0.001;
+            });
+    }
+
+    public function test_rekap_menampilkan_peringkat_lengkap_dan_lima_anggota_teratas(): void
+    {
+        foreach (range(1, 6) as $nomor) {
+            $this->buatPenilaian($this->divisiDelapan->id, 'Anggota '.$nomor);
+        }
+
+        $this->actingAs($this->ketuaMpk)
+            ->get(route('admin.rekap'))
+            ->assertOk()
+            ->assertSee('Peringkat Kinerja per Seksi Bidang')
+            ->assertSee('5 Anggota dengan Rata-rata Tertinggi')
+            ->assertViewHas('anggotaTeratas', fn ($rows): bool => $rows->count() === 5)
+            ->assertViewHas('statistikSekbid', function ($rows): bool {
+                $baris = $rows->first();
+
+                return $rows->count() === 1
+                    && ['id', 'nama', 'jumlah_penilaian', 'jumlah_anggota', 'rata_nilai', 'tertinggi', 'terendah', 'predikat']
+                        === array_keys($baris)
+                    && $baris['predikat'] === 'Sangat Baik';
+            });
+    }
+
+    public function test_rekap_dan_ekspornya_dibatasi_pada_cakupan_divisi_pengguna(): void
+    {
+        $this->buatPenilaian($this->divisiSembilan->id, 'Rizky Pratama');
+        $this->buatPenilaian($this->divisiDelapan->id, 'Zahra Kamila');
+
+        $this->actingAs($this->rafi)
+            ->get(route('admin.rekap'))
+            ->assertOk()
+            ->assertViewHas('totalPenilaian', 1)
+            ->assertViewHas('anggotaTeratas', fn ($rows): bool => $rows->pluck('nama')->all() === ['Zahra Kamila']);
+
+        $isi = $this->actingAs($this->rafi)
+            ->get(route('admin.rekap.export'))
+            ->assertOk()
+            ->streamedContent();
+
+        $this->assertStringContainsString('Sekbid 8', $isi);
+        $this->assertStringNotContainsString('Sekbid 9', $isi);
+    }
+
     public function test_scoring_rubric_maps_best_options_to_full_marks(): void
     {
         $hasil = PenilaiSkor::hitung([
@@ -443,14 +588,22 @@ class PenilaianFilterExportTest extends TestCase
     /**
      * Buat satu data penilaian beserta aspeknya.
      */
-    private function buatPenilaian(int $divisiId, string $namaAnggota, ?\DateTimeInterface $tanggal = null, ?User $penilai = null): Assesment
-    {
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function buatPenilaian(
+        int $divisiId,
+        string $namaAnggota,
+        ?\DateTimeInterface $tanggal = null,
+        ?User $penilai = null,
+        array $overrides = [],
+    ): Assesment {
         $anggota = DivisionMember::create([
             'id_sekbid' => $divisiId,
             'nama_anggota' => $namaAnggota,
         ]);
 
-        $aspek = AspekPenilaian::create([
+        $aspek = AspekPenilaian::create(array_merge([
             'keaktifan_gds' => 'hadir',
             'piket_ro' => 'hadir',
             'kekompakan' => 'ramai aktif',
@@ -459,7 +612,7 @@ class PenilaianFilterExportTest extends TestCase
             'kegiatan_progja' => 'sesuai job',
             'inisiatif_bantuan' => false,
             'tanggal_penilaian' => $tanggal ?? now(),
-        ]);
+        ], $overrides));
 
         $aspek->refreshSkor();
 

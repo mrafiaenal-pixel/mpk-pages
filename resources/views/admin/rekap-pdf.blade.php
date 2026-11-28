@@ -27,9 +27,23 @@
     <h1>Laporan Rekap Visual Penilaian OSIS</h1>
     <p class="subtitle">{{ $site->singkatan }} Portal &middot; Rata-rata nilai per Seksi Bidang &middot; Dibuat pada {{ $generatedAt }}</p>
 
+    @php
+        $labelFilter = [
+            'q' => 'Pencarian',
+            'divisi' => 'Divisi',
+            'anggota' => 'Anggota',
+            'penilai' => 'Penilai',
+            'dari' => 'Dari',
+            'sampai' => 'Sampai',
+        ];
+    @endphp
+
     <div class="meta">
         <span><strong>Total Penilaian:</strong> {{ $statistikSekbid->sum('jumlah_penilaian') }}</span>
-        <span><strong>Sekdi Terbaik:</strong> {{ $statistikSekbid->first()['nama'] ?? '-' }}</span>
+        <span><strong>Sekbid Terbaik:</strong> {{ $statistikSekbid->first()['nama'] ?? '-' }}</span>
+        @foreach($filterAktif as $kunci => $nilai)
+            <span><strong>{{ $labelFilter[$kunci] ?? ucfirst($kunci) }}:</strong> {{ $nilai }}</span>
+        @endforeach
     </div>
 
     <h2 style="font-size:12px; margin-top:16px; color:#0f172a;">Rata-rata Nilai per Seksi Bidang</h2>
@@ -47,32 +61,28 @@
             </tr>
         </thead>
         <tbody>
-            @php $no = 0; @endphp
-            @foreach($statistikSekbid as $row)
-                @php $no++; @endphp
-                @php
-                    $predikat = $row['predikat'];
-                    $warna = match ($predikat) {
-                        'Sangat Baik' => 'bg-emerald',
-                        'Baik' => 'bg-blue',
-                        'Cukup' => 'bg-amber',
-                        'Perlu Pembinaan' => 'bg-orange',
-                        default => 'bg-rose',
-                    };
-                @endphp
+            @forelse($statistikSekbid as $row)
                 <tr>
-                    <td>{{ $no }}</td>
+                    <td>{{ $loop->iteration }}</td>
                     <td>{{ $row['nama'] }}</td>
                     <td>{{ $row['jumlah_anggota'] }}</td>
                     <td>{{ $row['jumlah_penilaian'] }}</td>
                     <td>{{ number_format($row['rata_nilai'], 2) }}</td>
                     <td>{{ number_format($row['tertinggi'], 2) }}</td>
                     <td>{{ number_format($row['terendah'], 2) }}</td>
-                    <td><span class="badge {{ $warna }}">{{ $predikat }}</span></td>
+                    <td>
+                        <span class="badge {{ match ($row['predikat']) {
+                            'Sangat Baik' => 'bg-emerald',
+                            'Baik' => 'bg-blue',
+                            'Cukup' => 'bg-amber',
+                            'Perlu Pembinaan' => 'bg-orange',
+                            default => 'bg-rose',
+                        } }}">{{ $row['predikat'] }}</span>
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="8" style="text-align:center">Tidak ada data.</td></tr>
-            @endforeach
+            @endforelse
         </tbody>
     </table>
 
@@ -82,7 +92,7 @@
             <tr><th style="width:50%">Aspek</th><th style="width:20%">Rata-rata</th><th style="width:12%">Jumlah</th></tr>
         </thead>
         <tbody>
-            @foreach($statistikAspek as $row)
+            @forelse($statistikAspek as $row)
                 <tr>
                     <td>{{ $row['label'] }}</td>
                     <td>{{ number_format($row['rata'], 2) }}</td>
@@ -90,7 +100,7 @@
                 </tr>
             @empty
                 <tr><td colspan="3" style="text-align:center">Tidak ada data.</td></tr>
-            @endforeach
+            @endforelse
         </tbody>
     </table>
 
@@ -100,7 +110,7 @@
             <tr><th style="width:40%">Periode</th><th style="width:30%">Rata-rata Nilai</th><th style="width:20%">Jumlah</th></tr>
         </thead>
         <tbody>
-            @foreach($trenBulanan as $row)
+            @forelse($trenBulanan as $row)
                 <tr>
                     <td>{{ $row['periode'] }}</td>
                     <td>{{ number_format($row['rata_nilai'], 2) }}</td>
@@ -108,7 +118,7 @@
                 </tr>
             @empty
                 <tr><td colspan="3" style="text-align:center">Tidak ada data.</td></tr>
-            @endforeach
+            @endforelse
         </tbody>
     </table>
 </body>
