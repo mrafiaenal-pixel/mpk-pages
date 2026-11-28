@@ -29,11 +29,43 @@ class AdminController extends Controller
     {
         $user = $request->user();
 
-        $totalProgja = WorkProgram::count();
-        $progjaSelesai = WorkProgram::where('status_progja', 'terlaksana')->count();
+        $rolePengurus = User::penilaiSekbidRoles();
+        $bisaLihatAspirasi = $user->canManageAspirasi();
+        $bisaLihatKegiatan = $user->hasAnyRole($rolePengurus);
+        $bisaLihatPenilaian = $user->hasAnyRole($rolePengurus);
 
-        // Rekap penilaian dibatasi pada cakupan divisi pengguna.
-        $penilaians = $this->filter->build($request, $user)->get();
+        $sekbidQuery = Division::query()
+            ->when($user->isDivisionScoped(), fn (Builder $query) => $query->whereKey($user->accessibleDivisionIds()));
+        $totalSekbid = (clone $sekbidQuery)->count();
+        $totalAnggota = DivisionMember::visibleTo($user)->count();
+
+        $totalAspirasi = 0;
+        $aspirasiMenunggu = 0;
+        $aspirasiProses = 0;
+        $aspirasiSelesai = 0;
+        $recentAspirasi = collect();
+
+        if ($bisaLihatAspirasi) {
+            $totalAspirasi = Aspiration::count();
+            $aspirasiMenunggu = Aspiration::where('status_aspirasi', 'menunggu')->count();
+            $aspirasiProses = Aspiration::where('status_aspirasi', 'proses')->count();
+            $aspirasiSelesai = Aspiration::where('status_aspirasi', 'selesai')->count();
+            $recentAspirasi = Aspiration::with('category')->latest('id_aspirasi')->take(5)->get();
+        }
+
+        $totalProgja = 0;
+        $progjaSelesai = 0;
+
+        if ($bisaLihatKegiatan) {
+            $progjaQuery = WorkProgram::query();
+            $totalProgja = (clone $progjaQuery)->count();
+            $progjaSelesai = (clone $progjaQuery)
+                ->whereIn('status_progja', ['terlaksana', 'selesai'])
+                ->count();
+        }
+
+        // Rekap penilaian dibatasi pada cakupan divisi dan peran pengguna.
+        $penilaians = $bisaLihatPenilaian ? $this->filter->build($request, $user)->get() : collect();
         $nilaiTerdaftar = $penilaians->pluck('aspect')->filter()->pluck('nilai')->filter(fn ($n): bool => $n !== null);
         $rataNilai = $nilaiTerdaftar->isEmpty() ? 0.0 : round($nilaiTerdaftar->avg(), 2);
 
@@ -46,14 +78,18 @@ class AdminController extends Controller
             ->values();
 
         return view('admin.dashboard', [
-            'totalSekbid' => Division::count(),
-            'totalAnggota' => DivisionMember::visibleTo($user)->count(),
-            'totalAspirasi' => Aspiration::count(),
+            'bisaLihatAspirasi' => $bisaLihatAspirasi,
+            'bisaLihatKegiatan' => $bisaLihatKegiatan,
+            'bisaLihatPenilaian' => $bisaLihatPenilaian,
+            'totalSekbid' => $totalSekbid,
+            'totalAnggota' => $totalAnggota,
+            'totalAspirasi' => $totalAspirasi,
             'totalProgja' => $totalProgja,
             'persentaseProgja' => $totalProgja > 0 ? round(($progjaSelesai / $totalProgja) * 100) : 0,
-            'aspirasiMenunggu' => Aspiration::where('status_aspirasi', 'menunggu')->count(),
-            'aspirasiProses' => Aspiration::where('status_aspirasi', 'proses')->count(),
-            'aspirasiSelesai' => Aspiration::where('status_aspirasi', 'selesai')->count(),
+            'aspirasiMenunggu' => $aspirasiMenunggu,
+            'aspirasiProses' => $aspirasiProses,
+            'aspirasiSelesai' => $aspirasiSelesai,
+            'aspirasiLainnya' => max(0, $totalAspirasi - $aspirasiMenunggu - $aspirasiProses - $aspirasiSelesai),
             'totalPenilaian' => $nilaiTerdaftar->count(),
             'rataNilai' => $rataNilai,
             'predikat' => PenilaiSkor::predikat($rataNilai),
@@ -62,7 +98,7 @@ class AdminController extends Controller
             'rekapAspek' => $this->rekapAspek($penilaians),
             'trenBulanan' => $this->trenBulanan($penilaians),
             'recentPenilaian' => $penilaians->take(5),
-            'recentAspirasi' => Aspiration::with('category')->latest('id_aspirasi')->take(5)->get(),
+            'recentAspirasi' => $recentAspirasi,
         ]);
     }
 
@@ -82,33 +118,39 @@ class AdminController extends Controller
         $progjas = collect();
 
         if ($q !== '') {
-            $sekbids = Division::query()
-                ->where('nama_sekbid', 'like', "%{$q}%")
-                ->when($user->isDivisionScoped(), fn (Builder $query) => $query->whereKey($user->accessibleDivisionIds()))
-                ->limit(10)
-                ->get();
+            if ($user->hasAnyRole(User::penilaiSekbidRoles())) {
+                $sekbids = Division::with('members')
+                    ->where('nama_sekbid', 'like', "%{$q}%")
+                    ->when($user->isDivisionScoped(), fn (Builder $query) => $query->whereKey($user->accessibleDivisionIds()))
+                    ->limit(10)
+                    ->get();
 
-            $anggotas = DivisionMember::query()
-                ->with('division')
-                ->visibleTo($user)
-                ->where('nama_anggota', 'like', "%{$q}%")
-                ->limit(10)
-                ->get();
+                $anggotas = DivisionMember::query()
+                    ->with('division')
+                    ->visibleTo($user)
+                    ->where('nama_anggota', 'like', "%{$q}%")
+                    ->limit(10)
+                    ->get();
+            }
 
             if ($user->canManageAspirasi()) {
                 $aspirasis = Aspiration::query()
-                    ->where('judul_aspirasi', 'like', "%{$q}%")
-                    ->orWhere('deskripsi_aspirasi', 'like', "%{$q}%")
-                    ->orWhere('nama_pengirim', 'like', "%{$q}%")
+                    ->where(function (Builder $query) use ($q): void {
+                        $query->where('judul_aspirasi', 'like', "%{$q}%")
+                            ->orWhere('deskripsi_aspirasi', 'like', "%{$q}%")
+                            ->orWhere('nama_pengirim', 'like', "%{$q}%");
+                    })
                     ->latest('id_aspirasi')
                     ->limit(10)
                     ->get();
             }
 
-            if ($user->hasAnyRole(['admin', 'ketua', 'komc', 'koma', 'komb', 'guru'])) {
+            if ($user->hasAnyRole(User::penilaiSekbidRoles())) {
                 $progjas = WorkProgram::query()
-                    ->where('nama_progja', 'like', "%{$q}%")
-                    ->orWhere('deskripsi_progja', 'like', "%{$q}%")
+                    ->where(function (Builder $query) use ($q): void {
+                        $query->where('nama_progja', 'like', "%{$q}%")
+                            ->orWhere('deskripsi_progja', 'like', "%{$q}%");
+                    })
                     ->latest('id')
                     ->limit(10)
                     ->get();

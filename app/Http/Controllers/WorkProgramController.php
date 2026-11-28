@@ -133,7 +133,7 @@ class WorkProgramController extends Controller
             'total' => WorkProgram::count(),
             'rencana' => $hitung('rencana'),
             'berjalan' => $hitung('berjalan') + $hitung('sedang_berjalan'),
-            'terlaksana' => $hitung('terlaksana'),
+            'terlaksana' => $hitung('terlaksana') + $hitung('selesai'),
             'batal' => $hitung('batal'),
         ];
     }

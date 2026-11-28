@@ -53,10 +53,10 @@
                         <i class="fa-solid fa-bars text-lg"></i>
                     </button>
 
-                    <form method="GET" action="{{ route('admin.search') }}" class="relative w-full max-w-md hidden sm:block">
+                    <form method="GET" action="{{ route('admin.search') }}" class="relative w-full min-w-0 max-w-md">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari data sekbid, anggota, atau aspirasi"
-                               placeholder="Cari data sekbid, anggota, atau aspirasi..."
+                        <input type="search" name="q" value="{{ request('q') }}" aria-label="Cari sekbid, anggota, aspirasi, atau kegiatan"
+                               placeholder="Cari sekbid, anggota, aspirasi, atau kegiatan..."
                                class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden transition-all text-slate-800">
                     </form>
                 </div>

@@ -18,8 +18,8 @@
         </div>
     </div>
 
-    <!-- 4 STAT CARDS (TOP ROW) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <!-- RINGKASAN STATISTIK -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
         <!-- Card 1 -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
             <div class="flex items-center justify-between">
@@ -31,126 +31,231 @@
             <div>
                 <p class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $totalSekbid }}</p>
                 <p class="text-xs text-emerald-600 font-semibold flex items-center gap-1 mt-1">
-                    <i class="fa-solid fa-circle-check text-[10px]"></i> 10 Seksi Bidang Aktif
+                    <i class="fa-solid fa-circle-check text-[10px]"></i> {{ $totalSekbid }} Seksi Bidang Aktif
                 </p>
             </div>
         </div>
 
-        <!-- Card 2 -->
+        <!-- Card 2: Anggota sesuai cakupan pengguna -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Aspirasi Masuk</span>
-                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">
-                    <i class="fa-solid fa-inbox"></i>
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Anggota</span>
+                <div class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold">
+                    <i class="fa-solid fa-users"></i>
                 </div>
             </div>
             <div>
-                <p class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $totalAspirasi }}</p>
-                <p class="text-xs text-blue-600 font-semibold flex items-center gap-1 mt-1">
-                    <i class="fa-solid fa-arrow-up text-[10px]"></i> {{ $aspirasiMenunggu }} Menunggu Ditinjau
+                <p class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $totalAnggota }}</p>
+                <p class="text-xs text-violet-600 font-semibold flex items-center gap-1 mt-1">
+                    <i class="fa-solid fa-user-check text-[10px]"></i> Sesuai cakupan akses Anda
                 </p>
             </div>
         </div>
 
-        <!-- Card 3 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Indeks Kinerja</span>
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">
-                    <i class="fa-solid fa-award"></i>
+        @if($bisaLihatAspirasi)
+            <!-- Card 3 -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Aspirasi Masuk</span>
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-inbox"></i>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $totalAspirasi }}</p>
+                    <p class="text-xs text-blue-600 font-semibold flex items-center gap-1 mt-1">
+                        <i class="fa-solid fa-arrow-up text-[10px]"></i> {{ $aspirasiMenunggu }} Menunggu Ditinjau
+                    </p>
                 </div>
             </div>
-            <div>
-                <p class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                    {{ number_format($rataNilai, 2) }}<span class="text-sm font-medium text-slate-400">/100</span>
-                </p>
-                <p class="text-xs font-semibold flex items-center gap-1 mt-1 {{ \App\Services\PenilaiSkor::warnaPredikat($predikat) }} px-2 py-0.5 rounded-full inline-flex w-fit">
-                    <i class="fa-solid fa-star text-[10px]"></i> {{ $predikat }}
-                </p>
-                <p class="text-[11px] text-slate-400 mt-1.5">Dari {{ $totalPenilaian }} data penilaian</p>
-            </div>
-        </div>
+        @endif
 
-        <!-- Card 4 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Progja Terlaksana</span>
-                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">
-                    <i class="fa-solid fa-list-check"></i>
+        @if($bisaLihatPenilaian)
+            <!-- Card 4: Indeks Kinerja -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Indeks Kinerja</span>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                        {{ number_format($rataNilai, 2) }}<span class="text-sm font-medium text-slate-400">/100</span>
+                    </p>
+                    <p class="text-xs font-semibold flex items-center gap-1 mt-1 {{ \App\Services\PenilaiSkor::warnaPredikat($predikat) }} px-2 py-0.5 rounded-full inline-flex w-fit">
+                        <i class="fa-solid fa-star text-[10px]"></i> {{ $predikat }}
+                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Dari {{ $totalPenilaian }} data penilaian</p>
                 </div>
             </div>
-            <div>
-                <p class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $persentaseProgja }}%</p>
-                <p class="text-xs text-amber-600 font-semibold flex items-center gap-1 mt-1">
-                    <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> Dari {{ $totalProgja }} Program Kerja
-                </p>
+        @endif
+
+        @if($bisaLihatKegiatan)
+            <!-- Card 5: Progja Terlaksana -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Progja Terlaksana</span>
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $persentaseProgja }}%</p>
+                    <p class="text-xs text-amber-600 font-semibold flex items-center gap-1 mt-1">
+                        <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> Dari {{ $totalProgja }} Program Kerja
+                    </p>
+                </div>
             </div>
-        </div>
+        @endif
     </div>
 
-    <!-- CHARTS SECTION (MIDDLE ROW) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Area Chart: Tren Aktivitas & Aspirasi (8 cols) -->
-        <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h3 class="text-sm font-bold text-slate-900">Tren Penilaian Kinerja</h3>
-                    <p class="text-xs text-slate-400">Rata-rata nilai dan jumlah penilaian 6 bulan terakhir</p>
-                </div>
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">
-                    6 Bulan Terakhir
-                </span>
-            </div>
-            <div class="h-64 sm:h-72">
-                <canvas id="lineChartAktivitas"></canvas>
-            </div>
-        </div>
-
-        <!-- Donut Chart & Aspek Breakdown (4 cols) -->
-        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5 flex flex-col justify-between">
-            <div>
-                <h3 class="text-sm font-bold text-slate-900">Distribusi Status Aspirasi</h3>
-                <p class="text-xs text-slate-400 mb-4">Perbandingan status tindak lanjut</p>
-                <div class="h-44 relative flex items-center justify-center">
-                    <canvas id="donutChartAspirasi"></canvas>
-                </div>
-            </div>
-
-            <!-- Rata-rata aspek dari data penilaian nyata -->
-            <div class="space-y-3 pt-3 border-t border-slate-100">
-                <p class="text-xs font-bold text-slate-700">Rata-rata Aspek Penilaian:</p>
-
-                @php $warnaAspek = ['bg-blue-600 text-blue-600', 'bg-emerald-600 text-emerald-600', 'bg-indigo-600 text-indigo-600']; @endphp
-
-                @foreach($rekapAspek->take(3) as $index => $aspek)
-                    <div class="space-y-1">
-                        <div class="flex justify-between text-[11px] font-semibold">
-                            <span class="text-slate-600">{{ $aspek['label'] }}</span>
-                            <span class="{{ $warnaAspek[$index % 3] }}">{{ number_format($aspek['rata'], 1) }}%</span>
+    @if($bisaLihatPenilaian || $bisaLihatAspirasi)
+        <!-- CHARTS SECTION (MIDDLE ROW) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            @if($bisaLihatPenilaian)
+                <!-- Area Chart: Tren Penilaian (8 cols) -->
+                <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Tren Penilaian Kinerja</h3>
+                            <p class="text-xs text-slate-400">Rata-rata nilai dan jumlah penilaian 6 bulan terakhir</p>
                         </div>
-                        <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                            <div class="{{ $warnaAspek[$index % 3] }} h-1.5 rounded-full" style="width: {{ min(100, $aspek['rata']) }}%"></div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">
+                            6 Bulan Terakhir
+                        </span>
+                    </div>
+                    <div class="h-64 sm:h-72">
+                        <canvas id="lineChartAktivitas"></canvas>
+                    </div>
+                </div>
+            @endif
+
+            <!-- Donut Chart & Aspek Breakdown -->
+            <div class="{{ $bisaLihatPenilaian ? 'lg:col-span-4' : 'lg:col-span-12' }} bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5 flex flex-col justify-between">
+                @if($bisaLihatAspirasi)
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Distribusi Status Aspirasi</h3>
+                        <p class="text-xs text-slate-400 mb-4">Perbandingan status tindak lanjut</p>
+                        <div class="h-44 relative flex items-center justify-center">
+                            <canvas id="donutChartAspirasi"></canvas>
                         </div>
                     </div>
-                @endforeach
+                @endif
 
-                <a href="{{ route('admin.rekap') }}" class="block text-center text-[11px] font-bold text-blue-600 hover:text-blue-700 pt-1">
-                    Lihat Rekap Visual Lengkap <i class="fa-solid fa-chevron-right text-[9px]"></i>
-                </a>
-            </div>
+                @if($bisaLihatPenilaian)
+                    <!-- Rata-rata seluruh aspek dari data penilaian nyata -->
+                    <div class="space-y-3 pt-3 border-t border-slate-100">
+                        <p class="text-xs font-bold text-slate-700">Rata-rata Aspek Penilaian:</p>
 
-            <!-- Distribusi Predikat -->
-            <div class="space-y-3 pt-3 border-t border-slate-100">
-                <p class="text-xs font-bold text-slate-700">Distribusi Predikat Kinerja</p>
-                <div class="h-44 relative flex items-center justify-center">
-                    <canvas id="donutChartPredikat"></canvas>
-                </div>
+                        @php $warnaAspek = ['bg-blue-600 text-blue-600', 'bg-emerald-600 text-emerald-600', 'bg-indigo-600 text-indigo-600']; @endphp
+
+                        @foreach($rekapAspek as $index => $aspek)
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px] font-semibold">
+                                    <span class="text-slate-600">{{ $aspek['label'] }}</span>
+                                    <span class="{{ $warnaAspek[$index % 3] }}">{{ number_format($aspek['rata'], 1) }}%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                                    <div class="{{ $warnaAspek[$index % 3] }} h-1.5 rounded-full" style="width: {{ min(100, $aspek['rata']) }}%"></div>
+                                </div>
+                            </div>
+                        @endforeach
+
+                        <a href="{{ route('admin.rekap') }}" class="block text-center text-[11px] font-bold text-blue-600 hover:text-blue-700 pt-1">
+                            Lihat Rekap Visual Lengkap <i class="fa-solid fa-chevron-right text-[9px]"></i>
+                        </a>
+                    </div>
+
+                    <!-- Distribusi Predikat -->
+                    <div class="space-y-3 pt-3 border-t border-slate-100">
+                        <p class="text-xs font-bold text-slate-700">Distribusi Predikat Kinerja</p>
+                        <div class="h-44 relative flex items-center justify-center">
+                            <canvas id="donutChartPredikat"></canvas>
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
-    </div>
+    @endif
 
-    <!-- BOTTOM ROW: RECENT PENILAIAN TABLE -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    @if($bisaLihatPenilaian || $bisaLihatAspirasi)
+        <!-- REKAP SEKBID & ASPIRASI TERBARU -->
+        <div class="grid grid-cols-1 {{ $bisaLihatPenilaian && $bisaLihatAspirasi ? 'lg:grid-cols-2' : 'lg:grid-cols-1' }} gap-6">
+            @if($bisaLihatPenilaian)
+                <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                    <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-black text-slate-900">Rekap Nilai per Sekbid</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Rata-rata penilaian pada cakupan divisi Anda.</p>
+                        </div>
+                        <a href="{{ route('admin.rekap') }}" class="text-[11px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 shrink-0">
+                            Rekap Lengkap <i class="fa-solid fa-chevron-right text-[9px]"></i>
+                        </a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100">
+                                <tr>
+                                    <th class="py-3 px-5 sm:px-6">Seksi Bidang</th>
+                                    <th class="py-3 px-5 sm:px-6 text-right">Rata-rata</th>
+                                    <th class="py-3 px-5 sm:px-6 text-right">Jumlah</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @forelse($rekapSekbid as $sekbid)
+                                    <tr class="hover:bg-slate-50/60 transition-colors">
+                                        <td class="py-3 px-5 sm:px-6 font-bold text-slate-800">{{ $sekbid['nama'] }}</td>
+                                        <td class="py-3 px-5 sm:px-6 text-right font-black text-slate-900">{{ number_format($sekbid['rata_nilai'], 2) }}</td>
+                                        <td class="py-3 px-5 sm:px-6 text-right text-slate-500">{{ $sekbid['jumlah'] }} penilaian</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="3" class="py-8 text-center text-slate-400">Belum ada penilaian untuk dirangkum.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            @endif
+
+            @if($bisaLihatAspirasi)
+                <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                    <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-black text-slate-900">Aspirasi Terbaru</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Lima aspirasi paling baru yang masuk.</p>
+                        </div>
+                        <a href="{{ route('admin.aspirasi') }}" class="text-[11px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 shrink-0">
+                            Lihat Semua <i class="fa-solid fa-chevron-right text-[9px]"></i>
+                        </a>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                        @forelse($recentAspirasi as $aspirasi)
+                            <div class="px-5 sm:px-6 py-3 flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-800 truncate">{{ $aspirasi->judul_aspirasi }}</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5">
+                                        {{ $aspirasi->nama_pengirim }} · {{ $aspirasi->category?->nama_kategori ?? 'Tanpa kategori' }}
+                                    </p>
+                                </div>
+                                <span class="shrink-0 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">
+                                    {{ ucfirst($aspirasi->status_aspirasi) }}
+                                </span>
+                            </div>
+                        @empty
+                            <div class="px-5 sm:px-6 py-10 text-center text-slate-400 text-xs">Belum ada aspirasi yang masuk.</div>
+                        @endforelse
+                    </div>
+                </section>
+            @endif
+        </div>
+    @endif
+
+    @if($bisaLihatPenilaian)
+        <!-- BOTTOM ROW: RECENT PENILAIAN TABLE -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <h3 class="text-base font-bold text-slate-900">Rekap Penilaian Kinerja Terbaru</h3>
@@ -208,7 +313,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-8 text-center text-slate-400">
+                            <td colspan="8" class="py-8 text-center text-slate-400">
                                 Belum ada data penilaian tersimpan. Silakan input penilaian kinerja pertama Anda.
                             </td>
                         </tr>
@@ -217,105 +322,117 @@
             </table>
         </div>
     </div>
+    @endif
 </div>
 @endsection
 
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        if (typeof Chart === 'undefined') {
+            return;
+        }
+
         // Tren nyata: rata-rata nilai & jumlah penilaian per bulan (6 bulan terakhir)
-        const trenLabels = {!! json_encode($trenBulanan->pluck('periode')->values()) !!};
-        const trenRata = {!! json_encode($trenBulanan->pluck('rata_nilai')->map(fn($n) => $n ?? 0)->values()) !!};
-        const trenJumlah = {!! json_encode($trenBulanan->pluck('jumlah')->values()) !!};
+        const canvasLine = document.getElementById('lineChartAktivitas');
+        if (canvasLine) {
+            const trenLabels = {!! json_encode($trenBulanan->pluck('periode')->values()) !!};
+            const trenRata = {!! json_encode($trenBulanan->pluck('rata_nilai')->map(fn($n) => $n ?? 0)->values()) !!};
+            const trenJumlah = {!! json_encode($trenBulanan->pluck('jumlah')->values()) !!};
 
-        const ctxLine = document.getElementById('lineChartAktivitas').getContext('2d');
-        new Chart(ctxLine, {
-            type: 'line',
-            data: {
-                labels: trenLabels,
-                datasets: [
-                    {
-                        label: 'Rata-rata Nilai',
-                        data: trenRata,
-                        borderColor: '#2563eb',
-                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                        fill: true,
-                        tension: 0.4,
-                        borderWidth: 2,
-                        yAxisID: 'y'
+            new Chart(canvasLine.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: trenLabels,
+                    datasets: [
+                        {
+                            label: 'Rata-rata Nilai',
+                            data: trenRata,
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Jumlah Penilaian',
+                            data: trenJumlah,
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(5, 150, 105, 0.05)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
                     },
-                    {
-                        label: 'Jumlah Penilaian',
-                        data: trenJumlah,
-                        borderColor: '#059669',
-                        backgroundColor: 'rgba(5, 150, 105, 0.05)',
-                        fill: true,
-                        tension: 0.4,
-                        borderWidth: 2,
-                        yAxisID: 'y1'
+                    scales: {
+                        y: { beginAtZero: true, max: 100, grid: { color: '#f1f5f9' }, title: { display: true, text: 'Nilai', font: { size: 10 } } },
+                        y1: { position: 'right', beginAtZero: true, grid: { display: false }, title: { display: true, text: 'Jumlah', font: { size: 10 } } },
+                        x: { grid: { display: false } }
                     }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
-                },
-                scales: {
-                    y: { beginAtZero: true, max: 100, grid: { color: '#f1f5f9' }, title: { display: true, text: 'Nilai', font: { size: 10 } } },
-                    y1: { position: 'right', beginAtZero: true, grid: { display: false }, title: { display: true, text: 'Jumlah', font: { size: 10 } } },
-                    x: { grid: { display: false } }
                 }
-            }
-        });
+            });
+        }
 
-        // Donut Chart Status Aspirasi (angka asli, tanpa data palsu)
-        const ctxDonut = document.getElementById('donutChartAspirasi').getContext('2d');
-        new Chart(ctxDonut, {
-            type: 'doughnut',
-            data: {
-                labels: ['Menunggu', 'Diproses', 'Selesai'],
-                datasets: [{
-                    data: [{{ $aspirasiMenunggu }}, {{ $aspirasiProses }}, {{ $aspirasiSelesai }}].map((v) => Number(v) || 0),
-                    backgroundColor: ['#f59e0b', '#2563eb', '#10b981'],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+        // Donut Chart Status Aspirasi (termasuk status selain menunggu/proses/selesai)
+        const canvasDonut = document.getElementById('donutChartAspirasi');
+        if (canvasDonut) {
+            new Chart(canvasDonut.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Menunggu', 'Diproses', 'Selesai', 'Lainnya'],
+                    datasets: [{
+                        data: [{{ $aspirasiMenunggu }}, {{ $aspirasiProses }}, {{ $aspirasiSelesai }}, {{ $aspirasiLainnya }}].map((v) => Number(v) || 0),
+                        backgroundColor: ['#f59e0b', '#2563eb', '#10b981', '#94a3b8'],
+                        borderWidth: 0
+                    }]
                 },
-                cutout: '70%'
-            }
-        });
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
 
         // Donut Chart Distribusi Predikat
-        const distLabels = {!! json_encode($distribusiPredikat->map(fn($d) => $d['label'])->values()) !!};
-        const distData = {!! json_encode($distribusiPredikat->map(fn($d) => $d['jumlah'])->values()) !!};
-        const warnaPredikat = { 'Sangat Baik': '#10b981', 'Baik': '#2563eb', 'Cukup': '#f59e0b', 'Perlu Pembinaan': '#c2410c', 'Tidak Memadai': '#dc2626' };
-        const ctxPredikat = document.getElementById('donutChartPredikat').getContext('2d');
-        new Chart(ctxPredikat, {
-            type: 'doughnut',
-            data: {
-                labels: distLabels,
-                datasets: [{
-                    data: distData.map((v) => Number(v) || 0),
-                    backgroundColor: distLabels.map((l) => warnaPredikat[l] ?? '#94a3b8'),
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+        const canvasPredikat = document.getElementById('donutChartPredikat');
+        if (canvasPredikat) {
+            const distLabels = {!! json_encode($distribusiPredikat->map(fn($d) => $d['label'])->values()) !!};
+            const distData = {!! json_encode($distribusiPredikat->map(fn($d) => $d['jumlah'])->values()) !!};
+            const warnaPredikat = { 'Sangat Baik': '#10b981', 'Baik': '#2563eb', 'Cukup': '#f59e0b', 'Perlu Pembinaan': '#c2410c', 'Tidak Memadai': '#dc2626' };
+
+            new Chart(canvasPredikat.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: distLabels,
+                    datasets: [{
+                        data: distData.map((v) => Number(v) || 0),
+                        backgroundColor: distLabels.map((l) => warnaPredikat[l] ?? '#94a3b8'),
+                        borderWidth: 0
+                    }]
                 },
-                cutout: '70%'
-            }
-        });
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
     });
 </script>
 @endpush
