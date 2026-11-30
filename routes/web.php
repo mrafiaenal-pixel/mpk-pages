@@ -39,11 +39,20 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     $kategoris = KategoriAspirasi::all();
     $sekbids = Division::with('members')->get();
-    $progjas = WorkProgram::query()->latest('id')->take(6)->get();
+    $progjas = WorkProgram::query()->latest('id')->paginate(9, ['*'], 'progja_page');
     $recentAspirasi = Aspiration::latest('id_aspirasi')->take(3)->get();
     $fotoDokumentasi = FotoDokumentasi::query()->latest()->take(8)->get();
 
-    return view('welcome', compact('kategoris', 'sekbids', 'progjas', 'recentAspirasi', 'fotoDokumentasi'));
+    // Real stats for hero section
+    $totalAspirasi = Aspiration::count();
+    $totalProgja = WorkProgram::count();
+    $progjaSelesai = WorkProgram::whereIn('status_progja', ['terlaksana', 'selesai'])->count();
+    $persentaseProgja = $totalProgja > 0 ? round(($progjaSelesai / $totalProgja) * 100) : 0;
+
+    return view('welcome', compact(
+        'kategoris', 'sekbids', 'progjas', 'recentAspirasi', 'fotoDokumentasi',
+        'totalAspirasi', 'totalProgja', 'persentaseProgja'
+    ));
 })->name('home');
 
 Route::post('/aspirasi', [AspirationController::class, 'store'])
@@ -59,6 +68,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Profile routes (all authenticated users)
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/search', [AdminController::class, 'search'])->name('search');
+    Route::get('/notifikasi', [AdminController::class, 'notifikasi'])->name('notifikasi');
 
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -183,37 +183,96 @@
         <!-- REKAP SEKBID & ASPIRASI TERBARU -->
         <div class="grid grid-cols-1 {{ $bisaLihatPenilaian && $bisaLihatAspirasi ? 'lg:grid-cols-2' : 'lg:grid-cols-1' }} gap-6">
             @if($bisaLihatPenilaian)
-                <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-                    <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden"
+                         x-data="{
+                             items: @js($rekapSekbid->values()),
+                             sortKey: 'rata_nilai',
+                             sortDir: 'desc',
+                             setSort(key) {
+                                 if (this.sortKey === key) {
+                                     this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+                                 } else {
+                                     this.sortKey = key;
+                                     this.sortDir = key === 'nama' ? 'asc' : 'desc';
+                                 }
+                             },
+                             get sortedItems() {
+                                 return [...this.items].sort((a, b) => {
+                                     let valA = a[this.sortKey];
+                                     let valB = b[this.sortKey];
+                                     if (this.sortKey === 'nama') {
+                                         valA = String(valA).toLowerCase();
+                                         valB = String(valB).toLowerCase();
+                                         return this.sortDir === 'asc'
+                                             ? valA.localeCompare(valB)
+                                             : valB.localeCompare(valA);
+                                     }
+                                     return this.sortDir === 'asc' ? valA - valB : valB - valA;
+                                 });
+                             }
+                         }">
+                    <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h3 class="text-sm font-black text-slate-900">Rekap Nilai per Sekbid</h3>
                             <p class="text-[11px] text-slate-400 mt-0.5">Rata-rata penilaian pada cakupan divisi Anda.</p>
                         </div>
-                        <a href="{{ route('admin.rekap') }}" class="text-[11px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 shrink-0">
-                            Rekap Lengkap <i class="fa-solid fa-chevron-right text-[9px]"></i>
-                        </a>
+                        <div class="flex items-center gap-3">
+                            <select x-on:change="
+                                        const [k, d] = $event.target.value.split(':');
+                                        sortKey = k;
+                                        sortDir = d;
+                                    "
+                                    aria-label="Urutkan rekap sekbid"
+                                    class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600 outline-none focus:border-blue-500">
+                                <option value="rata_nilai:desc" :selected="sortKey === 'rata_nilai' && sortDir === 'desc'">Nilai Tertinggi</option>
+                                <option value="rata_nilai:asc" :selected="sortKey === 'rata_nilai' && sortDir === 'asc'">Nilai Terendah</option>
+                                <option value="nama:asc" :selected="sortKey === 'nama' && sortDir === 'asc'">Nama A - Z</option>
+                                <option value="nama:desc" :selected="sortKey === 'nama' && sortDir === 'desc'">Nama Z - A</option>
+                                <option value="jumlah:desc" :selected="sortKey === 'jumlah' && sortDir === 'desc'">Penilaian Terbanyak</option>
+                                <option value="jumlah:asc" :selected="sortKey === 'jumlah' && sortDir === 'asc'">Penilaian Tersedikit</option>
+                            </select>
+                            <a href="{{ route('admin.rekap') }}" class="text-[11px] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 shrink-0">
+                                Rekap Lengkap <i class="fa-solid fa-chevron-right text-[9px]"></i>
+                            </a>
+                        </div>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-100">
                                 <tr>
-                                    <th class="py-3 px-5 sm:px-6">Seksi Bidang</th>
-                                    <th class="py-3 px-5 sm:px-6 text-right">Rata-rata</th>
-                                    <th class="py-3 px-5 sm:px-6 text-right">Jumlah</th>
+                                    <th class="py-3 px-5 sm:px-6">
+                                        <button type="button" @click="setSort('nama')" class="inline-flex items-center gap-1.5 hover:text-slate-800 cursor-pointer uppercase">
+                                            <span>Seksi Bidang</span>
+                                            <i class="fa-solid text-[10px]" :class="sortKey === 'nama' ? (sortDir === 'asc' ? 'fa-sort-up text-blue-600' : 'fa-sort-down text-blue-600') : 'fa-sort text-slate-300'"></i>
+                                        </button>
+                                    </th>
+                                    <th class="py-3 px-5 sm:px-6 text-right">
+                                        <button type="button" @click="setSort('rata_nilai')" class="inline-flex items-center gap-1.5 hover:text-slate-800 cursor-pointer uppercase">
+                                            <span>Rata-rata</span>
+                                            <i class="fa-solid text-[10px]" :class="sortKey === 'rata_nilai' ? (sortDir === 'asc' ? 'fa-sort-up text-blue-600' : 'fa-sort-down text-blue-600') : 'fa-sort text-slate-300'"></i>
+                                        </button>
+                                    </th>
+                                    <th class="py-3 px-5 sm:px-6 text-right">
+                                        <button type="button" @click="setSort('jumlah')" class="inline-flex items-center gap-1.5 hover:text-slate-800 cursor-pointer uppercase">
+                                            <span>Jumlah</span>
+                                            <i class="fa-solid text-[10px]" :class="sortKey === 'jumlah' ? (sortDir === 'asc' ? 'fa-sort-up text-blue-600' : 'fa-sort-down text-blue-600') : 'fa-sort text-slate-300'"></i>
+                                        </button>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
-                                @forelse($rekapSekbid as $sekbid)
-                                    <tr class="hover:bg-slate-50/60 transition-colors">
-                                        <td class="py-3 px-5 sm:px-6 font-bold text-slate-800">{{ $sekbid['nama'] }}</td>
-                                        <td class="py-3 px-5 sm:px-6 text-right font-black text-slate-900">{{ number_format($sekbid['rata_nilai'], 2) }}</td>
-                                        <td class="py-3 px-5 sm:px-6 text-right text-slate-500">{{ $sekbid['jumlah'] }} penilaian</td>
-                                    </tr>
-                                @empty
+                                <template x-if="sortedItems.length === 0">
                                     <tr>
                                         <td colspan="3" class="py-8 text-center text-slate-400">Belum ada penilaian untuk dirangkum.</td>
                                     </tr>
-                                @endforelse
+                                </template>
+                                <template x-for="sekbid in sortedItems" :key="sekbid.nama">
+                                    <tr class="hover:bg-slate-50/60 transition-colors">
+                                        <td class="py-3 px-5 sm:px-6 font-bold text-slate-800" x-text="sekbid.nama"></td>
+                                        <td class="py-3 px-5 sm:px-6 text-right font-black text-slate-900" x-text="Number(sekbid.rata_nilai).toFixed(2)"></td>
+                                        <td class="py-3 px-5 sm:px-6 text-right text-slate-500" x-text="sekbid.jumlah + ' penilaian'"></td>
+                                    </tr>
+                                </template>
                             </tbody>
                         </table>
                     </div>

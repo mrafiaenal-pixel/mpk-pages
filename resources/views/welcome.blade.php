@@ -46,16 +46,16 @@
 
                     <div class="mk-stats mk-reveal" data-delay="4">
                         <div class="mk-stat">
-                            <span class="mk-stat__num" data-count="10">0</span>
+                            <span class="mk-stat__num" data-count="{{ $sekbids->count() }}">0</span>
                             <span class="mk-stat__label">Seksi Bidang OSIS</span>
                         </div>
                         <div class="mk-stat">
-                            <span class="mk-stat__num" data-count="100" data-suffix="+">0</span>
+                            <span class="mk-stat__num" data-count="{{ $totalAspirasi }}" data-suffix="+">0</span>
                             <span class="mk-stat__label">Aspirasi Terkelola</span>
                         </div>
                         <div class="mk-stat">
-                            <span class="mk-stat__num" data-count="95" data-suffix="%">0</span>
-                            <span class="mk-stat__label">Disiplin & Terlaksana</span>
+                            <span class="mk-stat__num" data-count="{{ $persentaseProgja }}" data-suffix="%">0</span>
+                            <span class="mk-stat__label">Progja Terlaksana</span>
                         </div>
                     </div>
                 </div>
@@ -63,46 +63,37 @@
                 <!-- Floating status panel -->
                 <div class="lg:col-span-5 relative mk-reveal" data-delay="3">
                     <div class="mk-console mk-float">
-                        <div class="p-5 sm:p-6 space-y-4">
+                        <div class="p-5 sm:p-6 space-y-5">
                             <div class="flex items-start justify-between gap-4">
                                 <div>
-                                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#85827e]">Kanal
-                                        Aspirasi</p>
-                                    <p class="text-lg font-black text-[#f6f4f2] mt-1">Topik yang Bisa Disampaikan</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#85827e]">Status Terkini</p>
+                                    <p class="text-lg font-black text-[#f6f4f2] mt-1">Aspirasi & Program Kerja</p>
                                 </div>
-                                <span class="mk-pill"><span class="mk-pill__dot"></span>
-                                    {{ str_pad((string) $kategoris->count(), 2, '0', STR_PAD_LEFT) }} Kategori</span>
+                                <span class="mk-pill"><span class="mk-pill__dot"></span> Live</span>
                             </div>
 
-                            <div class="space-y-3">
-                                @forelse($kategoris->take(4) as $kategori)
-                                    <div class="mk-console__row">
-                                        <span
-                                            class="mk-console__index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                                        <span class="min-w-0 flex-1">
-                                            <span
-                                                class="block truncate text-[12px] font-semibold text-[#d6d4d1]">{{ $kategori->nama_kategori }}</span>
-                                            <span
-                                                class="block truncate text-[10px] text-[#85827e]">{{ $kategori->kode_kategori }}</span>
-                                        </span>
-                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-[#85827e]"></i>
-                                    </div>
-                                @empty
-                                    <div class="mk-console__row">
-                                        <span class="mk-console__index">--</span>
-                                        <span class="min-w-0 flex-1 text-[12px] text-[#85827e]">Kategori aspirasi belum
-                                            tersedia.</span>
-                                    </div>
-                                @endforelse
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3 rounded-xl bg-white/5 border border-white/8">
+                                    <p class="text-2xl font-black text-[#f6f4f2]">{{ $sekbids->count() }}</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Seksi Bidang</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-white/5 border border-white/8">
+                                    <p class="text-2xl font-black text-[#5b8cff]">{{ $totalAspirasi }}</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Aspirasi</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-white/5 border border-white/8">
+                                    <p class="text-2xl font-black text-[#f6f4f2]">{{ $totalProgja }}</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Program Kerja</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-white/5 border border-white/8">
+                                    <p class="text-2xl font-black text-[#5b8cff]">{{ $persentaseProgja }}%</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Terlaksana</p>
+                                </div>
                             </div>
 
-                            <div
-                                class="pt-4 border-t border-white/8 flex items-center justify-between gap-3 text-[10px] font-bold text-[#85827e]">
-                                <span class="flex items-center gap-1.5"><i
-                                        class="fa-solid fa-comment-dots text-[#5b8cff]"></i> Kanal resmi aspirasi
-                                    {{ $site->singkatan }}</span>
-                                <a href="#aspirasi" class="mk-link">Kirim Aspirasi <i
-                                        class="fa-solid fa-chevron-right text-[10px]"></i></a>
+                            <div class="pt-4 border-t border-white/8 flex items-center justify-between gap-3 text-[10px] font-bold text-[#85827e]">
+                                <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-dot text-[#5b8cff] animate-pulse"></i> Kanal resmi {{ $site->singkatan }}</span>
+                                <a href="#aspirasi" class="mk-link !mt-0">Kirim Aspirasi <i class="fa-solid fa-chevron-right text-[10px]"></i></a>
                             </div>
                         </div>
                     </div>
@@ -160,31 +151,62 @@
                     'fa-globe',
                 ];
             @endphp
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-                @forelse($sekbids as $sekbid)
-                    <article class="mk-card mk-reveal" data-delay="{{ $loop->iteration % 4 }}">
-                        <div class="mk-card__top">
-                            <span class="mk-index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                            <i class="fa-solid {{ $sekbidIcons[$loop->index % count($sekbidIcons)] }}"></i>
+            @if($sekbids->isNotEmpty())
+                <div class="mb-10" x-data="{ page: 1, total: {{ $sekbids->count() }} }">
+                    <div class="max-w-2xl mx-auto">
+                        @foreach($sekbids as $sekbid)
+                            <article x-show="page === {{ $loop->iteration }}" x-cloak
+                                     x-transition:enter="transition ease-out duration-200"
+                                     x-transition:enter-start="opacity-0 translate-y-2"
+                                     x-transition:enter-end="opacity-100 translate-y-0"
+                                     class="mk-card">
+                                <div class="mk-card__top">
+                                    <span class="mk-index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ str_pad((string) $sekbids->count(), 2, '0', STR_PAD_LEFT) }}</span>
+                                    <i class="fa-solid {{ $sekbidIcons[$loop->index % count($sekbidIcons)] }}"></i>
+                                </div>
+                                <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b8cff]">Sekbid {{ $loop->iteration }}</span>
+                                <h3 class="mk-card__title mt-1 mb-3 text-xl">{{ $sekbid->nama_sekbid }}</h3>
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    @forelse($sekbid->members as $member)
+                                        <span class="inline-flex items-center gap-2 rounded-full border border-[#dbe7ff] bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#2447a8]">
+                                            <x-avatar :name="$member->nama_anggota" :foto="$member->foto" size="xs" class="!w-6 !h-6 !text-[9px]" />
+                                            <span>{{ $member->nama_anggota }}</span>
+                                        </span>
+                                    @empty
+                                        <span class="text-xs italic text-slate-400">Belum ada anggota terdaftar.</span>
+                                    @endforelse
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    @if($sekbids->count() > 1)
+                        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+                            <button type="button" @click="page = page > 1 ? page - 1 : total"
+                                    class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors cursor-pointer"
+                                    aria-label="Seksi Bidang Sebelumnya">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+
+                            @for($p = 1; $p <= $sekbids->count(); $p++)
+                                <button type="button" @click="page = {{ $p }}"
+                                        :class="page === {{ $p }} ? 'bg-[#5b8cff] text-white border-[#5b8cff]' : 'border-white/10 text-[#d6d4d1] hover:border-[#5b8cff]/50 hover:text-[#5b8cff]'"
+                                        class="px-3 py-2 rounded-xl border text-xs font-black transition-colors cursor-pointer">
+                                    {{ $p }}
+                                </button>
+                            @endfor
+
+                            <button type="button" @click="page = page < total ? page + 1 : 1"
+                                    class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors cursor-pointer"
+                                    aria-label="Seksi Bidang Berikutnya">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
                         </div>
-                        <span
-                            class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b8cff]">Sekbid {{ $loop->iteration }}</span>
-                        <h3 class="mk-card__title mt-1 mb-2">{{ $sekbid->nama_sekbid }}</h3>
-                        <div class="mt-3 flex flex-wrap gap-2">
-                            @forelse($sekbid->members as $member)
-                                <span class="inline-flex items-center gap-2 rounded-full border border-[#dbe7ff] bg-white/80 px-2.5 py-1.5 text-[11px] font-semibold text-[#2447a8]">
-                                    <x-avatar :name="$member->nama_anggota" :foto="$member->foto" size="xs" class="!w-6 !h-6 !text-[9px]" />
-                                    <span>{{ $member->nama_anggota }}</span>
-                                </span>
-                            @empty
-                                <span class="text-xs italic text-slate-400">Belum ada anggota terdaftar.</span>
-                            @endforelse
-                        </div>
-                    </article>
-                @empty
-                    <div class="mk-empty sm:col-span-2 lg:col-span-4">Belum ada seksi bidang yang didaftarkan.</div>
-                @endforelse
-            </div>
+                    @endif
+                </div>
+            @else
+                <div class="mk-empty mb-10">Belum ada seksi bidang yang didaftarkan.</div>
+            @endif
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
                 <article class="mk-banner mk-banner--red mk-reveal">
@@ -219,16 +241,16 @@
                     <span class="mk-metric__label">Total Seksi Bidang</span>
                 </div>
                 <div class="mk-metric">
-                    <span class="mk-metric__value text-[#5b8cff]">92%</span>
+                    <span class="mk-metric__value text-[#5b8cff]">{{ $persentaseProgja }}%</span>
                     <span class="mk-metric__label">Progja Terlaksana</span>
                 </div>
                 <div class="mk-metric">
-                    <span class="mk-metric__value text-[#5b8cff]">150+</span>
+                    <span class="mk-metric__value text-[#5b8cff]">{{ $totalAspirasi }}</span>
                     <span class="mk-metric__label">Aspirasi Tersalurkan</span>
                 </div>
                 <div class="mk-metric">
-                    <span class="mk-metric__value text-[#5b8cff]">A</span>
-                    <span class="mk-metric__label">Predikat Evaluasi Umum</span>
+                    <span class="mk-metric__value text-[#5b8cff]">{{ $totalProgja }}</span>
+                    <span class="mk-metric__label">Total Program Kerja</span>
                 </div>
             </div>
         </div>
@@ -290,6 +312,42 @@
                     <div class="mk-empty md:col-span-3">Belum ada program kerja yang dipublikasikan.</div>
                 @endforelse
             </div>
+
+            {{-- Pagination --}}
+            @if($progjas->hasPages())
+                <div class="mt-10 flex items-center justify-center gap-2">
+                    @if($progjas->onFirstPage())
+                        <span class="px-3 py-2 rounded-xl border border-white/10 text-[#85827e] text-xs font-bold opacity-40 cursor-not-allowed">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </span>
+                    @else
+                        <a href="{{ $progjas->previousPageUrl() }}#progja"
+                           class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </a>
+                    @endif
+
+                    @foreach($progjas->getUrlRange(1, $progjas->lastPage()) as $page => $url)
+                        @if($page === $progjas->currentPage())
+                            <span class="px-3 py-2 rounded-xl bg-[#5b8cff] text-white text-xs font-black">{{ $page }}</span>
+                        @else
+                            <a href="{{ $url }}#progja"
+                               class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors">{{ $page }}</a>
+                        @endif
+                    @endforeach
+
+                    @if($progjas->hasMorePages())
+                        <a href="{{ $progjas->nextPageUrl() }}#progja"
+                           class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+                    @else
+                        <span class="px-3 py-2 rounded-xl border border-white/10 text-[#85827e] text-xs font-bold opacity-40 cursor-not-allowed">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </span>
+                    @endif
+                </div>
+            @endif
         </div>
     </section>
 
@@ -495,20 +553,55 @@
             @php
                 $leaderStyles = ['mk-leader--red', 'mk-leader--orange', 'mk-leader--blue', 'mk-leader--mint'];
             @endphp
-            <div id="struktur" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                @forelse ($site->pengurus as $leader)
-                    @php $leaderStyle = $leaderStyles[$loop->index % count($leaderStyles)]; @endphp
-                    <div class="mk-leader mk-reveal">
-                        <x-avatar :name="$leader->nama_pengurus" :foto="$leader->foto" size="xl" tone="none"
-                            class="mk-leader__avatar {{ $leaderStyle }}" />
-                        <h4 class="mk-leader__name">{{ $leader->nama_pengurus }}</h4>
-                        <p class="mk-leader__role">{{ $leader->jabatan_pengurus }}</p>
-                        <p class="mk-leader__meta">{{ $leader->komisi_pengurus }}</p>
+            @if($site->pengurus->isNotEmpty())
+                <div id="struktur" class="mt-6" x-data="{ page: 1, total: {{ $site->pengurus->count() }} }">
+                    <div class="max-w-md mx-auto">
+                        @foreach ($site->pengurus as $leader)
+                            @php $leaderStyle = $leaderStyles[$loop->index % count($leaderStyles)]; @endphp
+                            <div x-show="page === {{ $loop->iteration }}" x-cloak
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 translate-y-2"
+                                 x-transition:enter-end="opacity-100 translate-y-0"
+                                 class="mk-leader">
+                                <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#85827e] mb-2">
+                                    {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ str_pad((string) $site->pengurus->count(), 2, '0', STR_PAD_LEFT) }}
+                                </span>
+                                <x-avatar :name="$leader->nama_pengurus" :foto="$leader->foto" size="xl" tone="none"
+                                    class="mk-leader__avatar {{ $leaderStyle }}" />
+                                <h4 class="mk-leader__name">{{ $leader->nama_pengurus }}</h4>
+                                <p class="mk-leader__role">{{ $leader->jabatan_pengurus }}</p>
+                                <p class="mk-leader__meta">{{ $leader->komisi_pengurus }}</p>
+                            </div>
+                        @endforeach
                     </div>
-                @empty
-                    <div class="col-span-full mk-empty">Struktur pengurus belum diisi.</div>
-                @endforelse
-            </div>
+
+                    @if($site->pengurus->count() > 1)
+                        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+                            <button type="button" @click="page = page > 1 ? page - 1 : total"
+                                    class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors cursor-pointer"
+                                    aria-label="Pengurus Sebelumnya">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+
+                            @for($p = 1; $p <= $site->pengurus->count(); $p++)
+                                <button type="button" @click="page = {{ $p }}"
+                                        :class="page === {{ $p }} ? 'bg-[#5b8cff] text-white border-[#5b8cff]' : 'border-white/10 text-[#d6d4d1] hover:border-[#5b8cff]/50 hover:text-[#5b8cff]'"
+                                        class="px-3 py-2 rounded-xl border text-xs font-black transition-colors cursor-pointer">
+                                    {{ $p }}
+                                </button>
+                            @endfor
+
+                            <button type="button" @click="page = page < total ? page + 1 : 1"
+                                    class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors cursor-pointer"
+                                    aria-label="Pengurus Berikutnya">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    @endif
+                </div>
+            @else
+                <div id="struktur" class="mt-5 mk-empty">Struktur pengurus belum diisi.</div>
+            @endif
 
             <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 @foreach ($site->komisi as $komisi)
@@ -579,6 +672,7 @@
             --mk-blue: #5b8cff;
             background: var(--mk-bg);
             color: var(--mk-fg);
+            overflow-x: clip;
         }
 
         .landing-page main {
@@ -715,10 +809,17 @@
 
         .mk-section {
             position: relative;
-            min-height: 100svh;
-            padding: 8rem 0;
+            min-height: auto;
+            padding: 4.5rem 0;
             border-bottom: 1px solid var(--mk-line);
             overflow: hidden;
+        }
+
+        @media (min-width: 640px) {
+            .mk-section {
+                min-height: 100svh;
+                padding: 8rem 0;
+            }
         }
 
         .mk-section--soft {
@@ -730,8 +831,15 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            padding-top: 5rem;
-            padding-bottom: 4rem;
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+        }
+
+        @media (min-width: 640px) {
+            .mk-hero {
+                padding-top: 5rem;
+                padding-bottom: 4rem;
+            }
         }
 
         /* Hero background details */
@@ -804,10 +912,11 @@
         .mk-title {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 800;
-            font-size: clamp(3.1rem, 10.5vw, 10rem);
-            line-height: 0.9;
-            letter-spacing: -0.075em;
+            font-size: clamp(2.1rem, 9.5vw, 9.5rem);
+            line-height: 0.94;
+            letter-spacing: -0.055em;
             text-transform: uppercase;
+            overflow-wrap: break-word;
             margin: 0;
         }
 
@@ -817,7 +926,7 @@
 
         .mk-outline {
             color: transparent;
-            -webkit-text-stroke: 1.5px rgba(246, 244, 242, 0.78);
+            -webkit-text-stroke: 1.25px rgba(246, 244, 242, 0.78);
         }
 
         .mk-dot {
@@ -827,10 +936,11 @@
         .mk-heading {
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 800;
-            font-size: clamp(2.4rem, 5.6vw, 5.2rem);
-            line-height: 0.98;
-            letter-spacing: -0.06em;
+            font-size: clamp(1.75rem, 5.6vw, 5.2rem);
+            line-height: 1.02;
+            letter-spacing: -0.045em;
             text-transform: uppercase;
+            overflow-wrap: break-word;
             margin: 0;
         }
 
@@ -918,17 +1028,19 @@
         /* Stats */
         .mk-stats {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 1.5rem 1rem;
-            margin-top: 3.5rem;
-            padding-top: 2rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem 0.75rem;
+            margin-top: 2.5rem;
+            padding-top: 1.75rem;
             border-top: 1px solid var(--mk-line);
             max-width: 640px;
         }
 
         @media (min-width: 640px) {
             .mk-stats {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 1.5rem 1rem;
+                margin-top: 3.5rem;
+                padding-top: 2rem;
             }
         }
 
@@ -939,10 +1051,16 @@
         }
 
         .mk-stat__num {
-            font-size: 1.9rem;
+            font-size: 1.45rem;
             font-weight: 800;
             letter-spacing: -0.05em;
             line-height: 1;
+        }
+
+        @media (min-width: 640px) {
+            .mk-stat__num {
+                font-size: 1.9rem;
+            }
         }
 
         .mk-stat__label {
@@ -1029,6 +1147,7 @@
         }
 
         .mk-badge {
+            display: none;
             position: absolute;
             padding: 0.5rem 0.75rem;
             border-radius: 0.6rem;
@@ -1039,6 +1158,12 @@
             background: rgba(10, 12, 16, 0.9);
             backdrop-filter: blur(8px);
             animation: mkFloat 7s ease-in-out infinite alternate-reverse;
+        }
+
+        @media (min-width: 640px) {
+            .mk-badge {
+                display: block;
+            }
         }
 
         .mk-badge--one {
@@ -1057,13 +1182,13 @@
         /* Theme toggle */
         .mk-theme-toggle {
             position: fixed;
-            top: 5.6rem;
-            right: 1.25rem;
+            bottom: 1rem;
+            right: 1rem;
             z-index: 50;
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.6rem 0.9rem;
+            padding: 0.55rem 0.85rem;
             border-radius: 9999px;
             border: 1px solid var(--mk-line);
             background: rgba(10, 12, 16, 0.88);
@@ -1085,6 +1210,8 @@
 
         @media (min-width: 640px) {
             .mk-theme-toggle {
+                top: 5.6rem;
+                bottom: auto;
                 right: 2rem;
             }
         }
@@ -1281,13 +1408,15 @@
 
         /* Filter tabs */
         .mk-tabs {
-            display: inline-flex;
+            display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 0.35rem;
             padding: 0.35rem;
             border-radius: 0.9rem;
             border: 1px solid var(--mk-line);
             background: rgba(255, 255, 255, 0.025);
+            max-width: 100%;
             width: fit-content;
         }
 

@@ -103,6 +103,56 @@ class AdminController extends Controller
     }
 
     /**
+     * Halaman notifikasi – ringkasan aspirasi menunggu, penilaian terbaru,
+     * dan kegiatan mendatang sesuai cakupan peran pengguna.
+     */
+    public function notifikasi(Request $request): View
+    {
+        $user = $request->user();
+
+        $aspirasiMenunggu = collect();
+        $aspirasiProses = collect();
+
+        if ($user->canManageAspirasi()) {
+            $aspirasiMenunggu = Aspiration::with('category')
+                ->where('status_aspirasi', 'menunggu')
+                ->latest('id_aspirasi')
+                ->take(20)
+                ->get();
+
+            $aspirasiProses = Aspiration::with('category')
+                ->where('status_aspirasi', 'proses')
+                ->latest('id_aspirasi')
+                ->take(10)
+                ->get();
+        }
+
+        $penilaianTerbaru = collect();
+        if ($user->hasAnyRole(User::penilaiSekbidRoles())) {
+            $penilaianTerbaru = $this->filter->build($request, $user)
+                ->latest('id')
+                ->take(10)
+                ->get();
+        }
+
+        $kegiatanMendatang = collect();
+        if ($user->hasAnyRole(User::penilaiSekbidRoles())) {
+            $kegiatanMendatang = WorkProgram::query()
+                ->whereIn('status_progja', ['rencana', 'berjalan'])
+                ->latest('id')
+                ->take(10)
+                ->get();
+        }
+
+        return view('admin.notifikasi', [
+            'aspirasiMenunggu' => $aspirasiMenunggu,
+            'aspirasiProses' => $aspirasiProses,
+            'penilaianTerbaru' => $penilaianTerbaru,
+            'kegiatanMendatang' => $kegiatanMendatang,
+        ]);
+    }
+
+    /**
      * Pencarian global lintas sekbid, anggota, aspirasi, dan kegiatan.
      *
      * @return View
