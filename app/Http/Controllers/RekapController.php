@@ -201,6 +201,7 @@ class RekapController extends Controller
 
                 return [
                     'nama' => $grup->first()->divisionMember?->nama_anggota ?? 'Tanpa Nama',
+                    'foto' => $grup->first()->divisionMember?->foto,
                     'divisi' => $grup->first()->divisionMember?->division?->nama_sekbid ?? '-',
                     'jumlah_penilaian' => $nilai->count(),
                     'rata_nilai' => $rata,

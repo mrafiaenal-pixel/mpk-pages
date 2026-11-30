@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['nama_pengurus', 'jabatan_pengurus', 'komisi_pengurus'])]
+#[Fillable(['nama_pengurus', 'jabatan_pengurus', 'komisi_pengurus', 'foto'])]
 class ManagementProfile extends Model
 {
     use HasFactory;
@@ -22,5 +22,6 @@ class ManagementProfile extends Model
         'nama_pengurus',
         'jabatan_pengurus',
         'komisi_pengurus',
+        'foto',
     ];
 }

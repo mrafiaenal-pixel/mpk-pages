@@ -55,9 +55,12 @@
                             </div>
                             <div class="divide-y divide-slate-100">
                                 @foreach($anggotas as $anggota)
-                                    <a href="{{ route('admin.penilaian', ['divisi' => $anggota->id_sekbid]) }}" class="block px-5 py-3 hover:bg-slate-50 transition-colors">
-                                        <p class="text-xs font-bold text-slate-800">{{ $anggota->nama_anggota }}</p>
-                                        <p class="text-[10px] text-slate-400 mt-0.5">{{ $anggota->division?->nama_sekbid ?? '-' }}</p>
+                                    <a href="{{ route('admin.penilaian', ['divisi' => $anggota->id_sekbid]) }}" class="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 transition-colors">
+                                        <x-avatar :name="$anggota->nama_anggota" :foto="$anggota->foto" size="sm" />
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-slate-800">{{ $anggota->nama_anggota }}</p>
+                                            <p class="text-[10px] text-slate-400 mt-0.5">{{ $anggota->division?->nama_sekbid ?? '-' }}</p>
+                                        </div>
                                     </a>
                                 @endforeach
                             </div>

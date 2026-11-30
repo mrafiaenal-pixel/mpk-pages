@@ -13,5 +13,6 @@ class ProfilKepengurusan extends ManagementProfile
         'nama_pengurus',
         'jabatan_pengurus',
         'komisi_pengurus',
+        'foto',
     ];
 }

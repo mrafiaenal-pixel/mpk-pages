@@ -10,12 +10,23 @@
             'deskripsi' => $komisi['deskripsi'] ?? '',
         ])->all()));
 
-        $daftarPengurus = old('pengurus', $site->pengurus->map(fn ($pengurus) => [
+        $daftarPengurus = collect(old('pengurus', $site->pengurus->map(fn ($pengurus) => [
             'id' => $pengurus->id,
             'nama_pengurus' => $pengurus->nama_pengurus,
             'jabatan_pengurus' => $pengurus->jabatan_pengurus,
             'komisi_pengurus' => $pengurus->komisi_pengurus,
-        ])->all());
+            'foto' => $pengurus->foto,
+        ])->all()))->map(fn (array $pengurus): array => [
+            'id' => $pengurus['id'] ?? '',
+            'nama_pengurus' => $pengurus['nama_pengurus'] ?? '',
+            'jabatan_pengurus' => $pengurus['jabatan_pengurus'] ?? '',
+            'komisi_pengurus' => $pengurus['komisi_pengurus'] ?? 'Pimpinan Inti',
+            'foto' => $pengurus['foto'] ?? '',
+            'fotoPreview' => ! empty($pengurus['foto'])
+                ? \Illuminate\Support\Facades\Storage::disk('public')->url($pengurus['foto'])
+                : '',
+            'hapus_foto' => (bool) ($pengurus['hapus_foto'] ?? false),
+        ])->values()->all();
 
         $pilihanBagian = collect(['Pimpinan Inti'])
             ->concat($site->komisi->pluck('nama'))
@@ -69,7 +80,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('admin.pengaturan.update') }}" class="space-y-6">
+        <form method="POST" action="{{ route('admin.pengaturan.update') }}" enctype="multipart/form-data" class="space-y-6">
             @csrf
             @method('PUT')
 
@@ -222,7 +233,7 @@
                     <div class="flex items-center gap-3">
                         <span class="text-[11px] font-bold text-slate-400" x-text="pengurus.length + ' / 30 Pengurus'"></span>
                         <button type="button"
-                            @click="pengurus.push({ id: '', nama_pengurus: '', jabatan_pengurus: '', komisi_pengurus: 'Pimpinan Inti' })"
+                            @click="pengurus.push({ id: '', nama_pengurus: '', jabatan_pengurus: '', komisi_pengurus: 'Pimpinan Inti', foto: '', fotoPreview: '', hapus_foto: false })"
                             :disabled="pengurus.length >= 30"
                             class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                             <i class="fa-solid fa-plus text-[10px]"></i>
@@ -235,19 +246,19 @@
                     <template x-for="(item, index) in pengurus" :key="index">
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/60">
                             <input type="hidden" :name="'pengurus[' + index + '][id]'" x-model="item.id">
-                            <div class="sm:col-span-4">
+                            <div class="sm:col-span-3">
                                 <label class="block text-[10px] font-bold text-slate-400 mb-1">Nama Pengurus</label>
                                 <input type="text" :name="'pengurus[' + index + '][nama_pengurus]'" x-model="item.nama_pengurus"
                                     required maxlength="100" placeholder="Nama lengkap"
                                     class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-hidden focus:border-blue-500">
                             </div>
-                            <div class="sm:col-span-3">
+                            <div class="sm:col-span-2">
                                 <label class="block text-[10px] font-bold text-slate-400 mb-1">Jabatan</label>
                                 <input type="text" :name="'pengurus[' + index + '][jabatan_pengurus]'" x-model="item.jabatan_pengurus"
                                     required maxlength="100" placeholder="Contoh: Ketua Umum"
                                     class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-hidden focus:border-blue-500">
                             </div>
-                            <div class="sm:col-span-4">
+                            <div class="sm:col-span-3">
                                 <label class="block text-[10px] font-bold text-slate-400 mb-1">Bagian</label>
                                 <select :name="'pengurus[' + index + '][komisi_pengurus]'" x-model="item.komisi_pengurus" required
                                     class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-hidden focus:border-blue-500">
@@ -255,6 +266,28 @@
                                         <option value="{{ $namaBagian }}">{{ $namaBagian }}</option>
                                     @endforeach
                                 </select>
+                            </div>
+                            <div class="sm:col-span-3 flex items-start gap-3">
+                                <div class="w-12 h-12 rounded-xl overflow-hidden bg-slate-200 text-slate-500 flex items-center justify-center font-black text-sm shrink-0">
+                                    <template x-if="item.hapus_foto"><i class="fa-solid fa-trash text-xs"></i></template>
+                                    <template x-if="! item.hapus_foto && (item.fotoPreview || item.foto)">
+                                        <img :src="item.fotoPreview || ('{{ rtrim(asset('storage'), '/') }}/' + item.foto)"
+                                            :alt="item.nama_pengurus" class="h-full w-full object-cover">
+                                    </template>
+                                    <template x-if="! item.hapus_foto && ! (item.fotoPreview || item.foto)">
+                                        <span x-text="(item.nama_pengurus || 'A').charAt(0).toUpperCase()"></span>
+                                    </template>
+                                </div>
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <label class="block text-[10px] font-bold text-slate-400 mb-1">Foto Pengurus</label>
+                                    <input type="file" :name="'pengurus[' + index + '][foto]'" accept="image/jpeg,image/png,image/webp"
+                                        @change="const berkas = $event.target.files[0]; if (berkas) { item.fotoPreview = URL.createObjectURL(berkas); item.hapus_foto = false; }"
+                                        class="block w-full text-[10px] text-slate-500 cursor-pointer file:mr-2 file:px-2 file:py-1.5 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold file:text-[9px] hover:file:bg-blue-100">
+                                    <label class="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-600 cursor-pointer" x-show="item.foto">
+                                        <input type="checkbox" :name="'pengurus[' + index + '][hapus_foto]'" value="1" x-model="item.hapus_foto" class="accent-rose-600">
+                                        <span>Hapus foto saat disimpan</span>
+                                    </label>
+                                </div>
                             </div>
                             <div class="sm:col-span-1 flex items-end justify-end">
                                 <button type="button" @click="pengurus.splice(index, 1)" title="Hapus pengurus"
@@ -266,6 +299,8 @@
                     </template>
                 </div>
                 @error('pengurus') <p class="text-[10px] text-rose-600 mt-2">{{ $message }}</p> @enderror
+                @error('pengurus.*.foto') <p class="text-[10px] text-rose-600 mt-2">{{ $message }}</p> @enderror
+                @error('pengurus.*.hapus_foto') <p class="text-[10px] text-rose-600 mt-2">{{ $message }}</p> @enderror
             </section>
 
             <!-- Simpan -->

@@ -32,6 +32,7 @@ class StoreAnggotaRequest extends FormRequest
                     ->where(fn ($query) => $query->where('id_sekbid', $this->integer('id_sekbid'))),
             ],
             'id_sekbid' => ['required', 'exists:tb_sekbid,id'],
+            'foto' => ['nullable', 'sometimes', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 

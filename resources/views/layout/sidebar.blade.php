@@ -158,9 +158,7 @@
 <!-- User Mini Profile & Logout -->
 <div class="p-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2">
     <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
-            {{ strtoupper(substr($user->username ?? 'A', 0, 1)) }}
-        </div>
+        <x-avatar :name="$user->nama_lengkap ?? $user->username" :foto="$user->foto" size="sm" />
         <div class="min-w-0">
             <p class="text-xs font-bold text-slate-800 truncate">{{ $user->nama_lengkap ?? $user->username ?? 'Administrator' }}</p>
             <p class="text-[10px] text-blue-600 font-semibold truncate" title="{{ $roleName }}">

@@ -28,7 +28,7 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('admin.profile.update') }}" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <form method="POST" action="{{ route('admin.profile.update') }}" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 @csrf
                 @method('PUT')
 
@@ -42,6 +42,22 @@
                     @error('nama_lengkap')
                         <p class="text-[11px] font-semibold text-red-600">{{ $message }}</p>
                     @enderror
+                </div>
+
+                <!-- Foto Profil -->
+                <div class="sm:col-span-2 space-y-1.5">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Foto Profil</label>
+                    <div class="flex items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <x-avatar :name="$user->nama_lengkap ?? $user->username" :foto="$user->foto" size="lg" shape="rounded" />
+                        <div class="min-w-0 flex-1">
+                            <input type="file" name="foto" accept="image/jpeg,image/png,image/webp"
+                                class="block w-full text-[11px] text-slate-500 cursor-pointer file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold file:text-[11px] hover:file:bg-blue-100">
+                            <p class="text-[10px] text-slate-400 mt-1.5">JPG, PNG, atau WebP maksimal 2 MB. Kosongkan untuk mempertahankan foto saat ini.</p>
+                            @error('foto')
+                                <p class="text-[11px] font-semibold text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Username -->
@@ -123,9 +139,7 @@
         <!-- Profile Summary Card -->
         <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5 h-fit">
             <div class="flex items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-xl font-black shadow-md shadow-blue-600/20">
-                    {{ strtoupper(substr($user->nama_lengkap ?? $user->username ?? 'A', 0, 1)) }}
-                </div>
+                <x-avatar :name="$user->nama_lengkap ?? $user->username" :foto="$user->foto" size="lg" shape="rounded" />
                 <div class="min-w-0">
                     <p class="text-sm font-black text-slate-900 truncate">{{ $user->nama_lengkap ?? $user->username }}</p>
                     <p class="text-[11px] text-slate-400 truncate">&#64;{{ $user->username }}</p>

@@ -41,6 +41,8 @@ class UpdateSiteSettingsRequest extends FormRequest
             'pengurus.*.nama_pengurus' => ['required', 'string', 'max:100'],
             'pengurus.*.jabatan_pengurus' => ['required', 'string', 'max:100'],
             'pengurus.*.komisi_pengurus' => ['required', 'string', 'max:100'],
+            'pengurus.*.foto' => ['nullable', 'sometimes', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'pengurus.*.hapus_foto' => ['nullable', 'boolean'],
         ];
     }
 

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['id_sekbid', 'nama_anggota'])]
+#[Fillable(['id_sekbid', 'nama_anggota', 'foto'])]
 class DivisionMember extends Model
 {
     use HasFactory;
@@ -25,6 +25,7 @@ class DivisionMember extends Model
     protected $fillable = [
         'id_sekbid',
         'nama_anggota',
+        'foto',
     ];
 
     public function division(): BelongsTo

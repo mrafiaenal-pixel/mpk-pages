@@ -170,13 +170,16 @@
                         <span
                             class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b8cff]">Sekbid {{ $loop->iteration }}</span>
                         <h3 class="mk-card__title mt-1 mb-2">{{ $sekbid->nama_sekbid }}</h3>
-                        <p class="mk-card__text">
+                        <div class="mt-3 flex flex-wrap gap-2">
                             @forelse($sekbid->members as $member)
-                                {{ $member->nama_anggota }}{{ $loop->last ? '' : ', ' }}
+                                <span class="inline-flex items-center gap-2 rounded-full border border-[#dbe7ff] bg-white/80 px-2.5 py-1.5 text-[11px] font-semibold text-[#2447a8]">
+                                    <x-avatar :name="$member->nama_anggota" :foto="$member->foto" size="xs" class="!w-6 !h-6 !text-[9px]" />
+                                    <span>{{ $member->nama_anggota }}</span>
+                                </span>
                             @empty
-                                Belum ada anggota terdaftar.
+                                <span class="text-xs italic text-slate-400">Belum ada anggota terdaftar.</span>
                             @endforelse
-                        </p>
+                        </div>
                     </article>
                 @empty
                     <div class="mk-empty sm:col-span-2 lg:col-span-4">Belum ada seksi bidang yang didaftarkan.</div>
@@ -490,20 +493,14 @@
             </div>
 
             @php
-                $leaderStyles = [
-                    ['fa-user-tie', 'mk-leader--red'],
-                    ['fa-user-check', 'mk-leader--orange'],
-                    ['fa-file-signature', 'mk-leader--blue'],
-                    ['fa-wallet', 'mk-leader--mint'],
-                ];
+                $leaderStyles = ['mk-leader--red', 'mk-leader--orange', 'mk-leader--blue', 'mk-leader--mint'];
             @endphp
             <div id="struktur" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 @forelse ($site->pengurus as $leader)
                     @php $leaderStyle = $leaderStyles[$loop->index % count($leaderStyles)]; @endphp
                     <div class="mk-leader mk-reveal">
-                        <div class="mk-leader__avatar {{ $leaderStyle[1] }}"><i
-                                class="fa-solid {{ $leaderStyle[0] }}"></i>
-                        </div>
+                        <x-avatar :name="$leader->nama_pengurus" :foto="$leader->foto" size="xl" tone="none"
+                            class="mk-leader__avatar {{ $leaderStyle }}" />
                         <h4 class="mk-leader__name">{{ $leader->nama_pengurus }}</h4>
                         <p class="mk-leader__role">{{ $leader->jabatan_pengurus }}</p>
                         <p class="mk-leader__meta">{{ $leader->komisi_pengurus }}</p>
@@ -1479,6 +1476,13 @@
             justify-content: center;
             font-size: 1.6rem;
             color: #fff;
+        }
+
+        .mk-leader__avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: inherit;
         }
 
         .mk-leader--red {

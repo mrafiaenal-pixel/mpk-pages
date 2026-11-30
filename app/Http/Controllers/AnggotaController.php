@@ -6,12 +6,15 @@ use App\Http\Requests\StoreAnggotaRequest;
 use App\Models\Division;
 use App\Models\DivisionMember;
 use App\Models\User;
+use App\Services\FotoUploadService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class AnggotaController extends Controller
 {
+    public function __construct(private readonly FotoUploadService $fotoUpload) {}
+
     /**
      * Tampilkan daftar anggota seksi bidang yang terpisah dari profil MPR.
      */
@@ -35,7 +38,14 @@ class AnggotaController extends Controller
         $division = Division::findOrFail($validated['id_sekbid']);
         $this->authorizeDivision($division->id);
 
-        $division->members()->create(['nama_anggota' => $validated['nama_anggota']]);
+        $foto = $request->hasFile('foto')
+            ? $this->fotoUpload->store($request->file('foto'), 'anggota')
+            : null;
+
+        $division->members()->create([
+            'nama_anggota' => $validated['nama_anggota'],
+            'foto' => $foto,
+        ]);
 
         return redirect()->route('admin.anggota.index')
             ->with('success', 'Anggota berhasil ditambahkan.');
@@ -48,7 +58,9 @@ class AnggotaController extends Controller
     {
         $this->authorizeDivision($member->id_sekbid);
 
+        $foto = $member->foto;
         $member->delete();
+        $this->fotoUpload->delete($foto);
 
         return redirect()->route('admin.anggota.index')
             ->with('success', 'Anggota berhasil dihapus.');

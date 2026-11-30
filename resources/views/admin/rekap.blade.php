@@ -203,9 +203,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 p-5">
                     @foreach($anggotaTeratas as $index => $row)
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                            <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-sm mb-3">
-                                {{ strtoupper(substr($row['nama'], 0, 1)) }}
-                            </div>
+                            <x-avatar :name="$row['nama']" :foto="$row['foto'] ?? null" size="sm" class="mb-3" />
                             <p class="text-xs font-bold text-slate-900 leading-tight">{{ $row['nama'] }}</p>
                             <p class="text-[10px] text-slate-400 mt-0.5 line-clamp-2">{{ $row['divisi'] }}</p>
                             <p class="text-lg font-black text-blue-600 mt-2">{{ number_format($row['rata_nilai'], 2) }}</p>

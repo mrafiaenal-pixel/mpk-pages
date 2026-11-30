@@ -168,9 +168,7 @@
                         <tr class="hover:bg-slate-50/60 transition-colors">
                             <td class="py-4 px-6 font-bold text-slate-900">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0">
-                                        {{ strtoupper(substr($item->divisionMember?->nama_anggota ?? 'A', 0, 1)) }}
-                                    </div>
+                                    <x-avatar :name="$item->divisionMember?->nama_anggota ?? 'A'" :foto="$item->divisionMember?->foto" size="xs" />
                                     <span>{{ $item->divisionMember?->nama_anggota ?? '-' }}</span>
                                 </div>
                             </td>

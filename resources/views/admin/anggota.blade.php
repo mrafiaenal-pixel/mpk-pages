@@ -50,16 +50,16 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('admin.anggota.store') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <form method="POST" action="{{ route('admin.anggota.store') }}" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
                 @csrf
-                <div class="sm:col-span-5">
+                <div class="sm:col-span-4">
                     <label for="nama_anggota" class="block text-[11px] font-bold text-slate-500 mb-1">Nama Anggota <span class="text-rose-500">*</span></label>
                     <input type="text" id="nama_anggota" name="nama_anggota" required maxlength="100"
                         value="{{ old('nama_anggota') }}" placeholder="Nama lengkap anggota"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
                     @error('nama_anggota') <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p> @enderror
                 </div>
-                <div class="sm:col-span-5">
+                <div class="sm:col-span-4">
                     <label for="id_sekbid" class="block text-[11px] font-bold text-slate-500 mb-1">Seksi Bidang <span class="text-rose-500">*</span></label>
                     <select id="id_sekbid" name="id_sekbid" required
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden cursor-pointer">
@@ -70,7 +70,14 @@
                     </select>
                     @error('id_sekbid') <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p> @enderror
                 </div>
-                <div class="sm:col-span-2 flex items-end justify-end">
+                <div class="sm:col-span-3">
+                    <label for="foto" class="block text-[11px] font-bold text-slate-500 mb-1">Foto Anggota</label>
+                    <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp"
+                        class="block w-full text-[11px] text-slate-500 cursor-pointer file:mr-2 file:px-2.5 file:py-2 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold file:text-[10px] hover:file:bg-blue-100">
+                    <p class="text-[10px] text-slate-400 mt-1">JPG, PNG, atau WebP maksimal 2 MB.</p>
+                    @error('foto') <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+                <div class="sm:col-span-1 flex items-end justify-end">
                     <button type="submit"
                         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/20 transition-all cursor-pointer">
                         <i class="fa-solid fa-plus text-[10px]"></i>
@@ -104,7 +111,10 @@
                         <div class="sm:col-span-8">
                             @forelse ($division->members as $member)
                                 <div class="flex items-center justify-between gap-3 py-1.5 border-b border-slate-100 last:border-b-0">
-                                    <span class="text-xs font-semibold text-slate-700">{{ $member->nama_anggota }}</span>
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <x-avatar :name="$member->nama_anggota" :foto="$member->foto" size="sm" />
+                                        <span class="text-xs font-semibold text-slate-700 truncate">{{ $member->nama_anggota }}</span>
+                                    </div>
                                     <form method="POST" action="{{ route('admin.anggota.destroy', $member) }}">
                                         @csrf
                                         @method('DELETE')

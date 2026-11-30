@@ -54,16 +54,18 @@
                                     @php $bolehKelolaAnggota = auth()->user()->canManageDivisionMembers($item->id); @endphp
                                     @forelse($item->members as $member)
                                         <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200/60 inline-flex flex-wrap items-center gap-1" x-data="{ editing: false }">
+                                            <x-avatar :name="$member->nama_anggota" :foto="$member->foto" size="xs" class="!w-5 !h-5 !text-[9px]" />
                                             <span>{{ $member->nama_anggota }}</span>
                                             @if($bolehKelolaAnggota)
                                                 <button type="button" @click="editing = !editing" title="Ubah anggota" class="text-blue-500 hover:text-blue-700 cursor-pointer">
                                                     <i class="fa-solid fa-pen text-[8px]"></i>
                                                 </button>
-                                                <form x-show="editing" action="{{ route('admin.sekbid.members.update', $member) }}" method="POST" class="inline-flex items-center gap-1 w-full pt-1">
+                                                <form x-show="editing" action="{{ route('admin.sekbid.members.update', $member) }}" method="POST" enctype="multipart/form-data" class="flex flex-wrap items-center gap-1 w-full pt-1">
                                                     @csrf
                                                     @method('PATCH')
                                                     <input type="hidden" name="id_sekbid" value="{{ $member->id_sekbid }}">
                                                     <input type="text" name="nama_anggota" value="{{ $member->nama_anggota }}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] w-28" required>
+                                                    <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" class="w-24 text-[9px] text-slate-500 cursor-pointer">
                                                     <button type="submit" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white text-[10px] font-bold">Simpan</button>
                                                 </form>
                                                 <form action="{{ route('admin.sekbid.members.destroy', $member) }}" method="POST" class="inline-flex">
@@ -79,9 +81,10 @@
                                         <span class="text-slate-400 italic">Belum ada anggota</span>
                                     @endforelse
                                     @if($bolehKelolaAnggota)
-                                        <form action="{{ route('admin.sekbid.members.store', $item) }}" method="POST" class="inline-flex items-center gap-1">
+                                        <form action="{{ route('admin.sekbid.members.store', $item) }}" method="POST" enctype="multipart/form-data" class="flex flex-wrap items-center gap-1">
                                             @csrf
                                             <input type="text" name="nama_anggota" placeholder="Nama anggota baru" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] w-32" required>
+                                            <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" class="w-24 text-[9px] text-slate-500 cursor-pointer">
                                             <button type="submit" class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white text-[11px] font-bold">
                                                 <i class="fa-solid fa-plus text-[8px]"></i>
                                             </button>
@@ -100,7 +103,8 @@
                                     <div class="flex flex-wrap gap-1.5 mb-2">
                                         @foreach($penilaiSekbid as $mpk)
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                <i class="fa-solid fa-user-shield text-[10px]"></i> {{ $mpk->username }}
+                                                <x-avatar :name="$mpk->nama_lengkap ?: $mpk->username" :foto="$mpk->foto" size="xs" class="!w-5 !h-5 !text-[9px]" />
+                                                <span>{{ $mpk->username }}</span>
                                             </span>
                                         @endforeach
                                     </div>
