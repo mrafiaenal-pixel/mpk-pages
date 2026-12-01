@@ -22,7 +22,7 @@ class LandingPageTest extends TestCase
         ]);
 
         $this->get(route('home'))
-            ->assertSee('Topik yang Bisa Disampaikan')
+            ->assertSee('Formulir Aspirasi')
             ->assertSee('Sarana & Prasarana Sekolah')
             ->assertDontSee('Periode Evaluasi Aktif')
             ->assertDontSee('Kompilasi Komisi B');
@@ -44,23 +44,25 @@ class LandingPageTest extends TestCase
             ->assertSee('Anggota Kreativitas');
     }
 
-    public function test_landing_menampilkan_enam_program_kerja_terbaru(): void
+    public function test_landing_menampilkan_sembilan_program_kerja_terbaru(): void
     {
-        foreach (range(1, 8) as $nomor) {
+        foreach (range(1, 10) as $nomor) {
+            $namaProgja = $nomor === 1 ? 'Program Kerja Paling Lama' : "Program Kerja {$nomor}";
+
             $progja = WorkProgram::create([
-                'nama_progja' => "Program Kerja {$nomor}",
+                'nama_progja' => $namaProgja,
                 'deskripsi_progja' => "Deskripsi program kerja {$nomor}",
                 'status_progja' => 'terlaksana',
             ]);
-            $progja->forceFill(['created_at' => now()->subDays(9 - $nomor)])->save();
+            $progja->forceFill(['created_at' => now()->subDays(11 - $nomor)])->save();
         }
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('Program Kerja 8')
-            ->assertSee('Program Kerja 3')
-            ->assertDontSee('Program Kerja 2')
-            ->assertDontSee('Program Kerja 1');
+            ->assertViewHas('progjas', fn ($progjas): bool => $progjas->total() === 10 && $progjas->count() === 9)
+            ->assertSee('Program Kerja 10')
+            ->assertSee('Program Kerja 2')
+            ->assertDontSee('Program Kerja Paling Lama');
     }
 
     public function test_landing_menampilkan_tiga_aspirasi_terbaru(): void

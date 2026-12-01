@@ -339,7 +339,7 @@ class PengaturanControllerTest extends TestCase
         $this->actingAs($user)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('<span>Profil MPX</span>', false);
+            ->assertSee('>Profil MPX</span>', false);
     }
 
     public function test_penulisan_pengaturan_hanya_untuk_pengurus_berhak(): void

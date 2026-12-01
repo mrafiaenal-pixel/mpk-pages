@@ -235,18 +235,18 @@ class RoleAndMenuAccessTest extends TestCase
         $this->actingAs($this->userWithRole('anggota'))
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertDontSee('<span>Seksi Bidang</span>', false)
-            ->assertDontSee('<span>Kegiatan OSIS', false)
-            ->assertDontSee('<span>Rekap Visual</span>', false)
-            ->assertSee('<span>Penilaian Kinerja</span>', false)
-            ->assertSee('<span>Pemilu</span>', false);
+            ->assertDontSee('>Seksi Bidang</span>', false)
+            ->assertDontSee('>Kegiatan OSIS</span>', false)
+            ->assertDontSee('>Rekap Visual</span>', false)
+            ->assertSee('>Penilaian Kinerja</span>', false)
+            ->assertSee('>Pemilu</span>', false);
 
         $this->actingAs($this->userWithRole('ketua'))
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('<span>Seksi Bidang</span>', false)
-            ->assertSee('<span>Kegiatan OSIS', false)
-            ->assertSee('<span>Rekap Visual</span>', false);
+            ->assertSee('>Seksi Bidang</span>', false)
+            ->assertSee('>Kegiatan OSIS</span>', false)
+            ->assertSee('>Rekap Visual</span>', false);
     }
 
     public function test_api_bendahara_summary_hanya_untuk_role_keuangan(): void
