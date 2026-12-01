@@ -152,56 +152,110 @@
                 ];
             @endphp
             @if($sekbids->isNotEmpty())
-                <div class="mb-10" x-data="{ page: 1, total: {{ $sekbids->count() }} }">
-                    <div class="max-w-2xl mx-auto">
+                <div class="mk-deck-wrap mb-10"
+                     x-data="{
+                         current: 0,
+                         total: {{ $sekbids->count() }},
+                         touchX: 0,
+                         touchY: 0,
+                         go(i) { this.current = ((i % this.total) + this.total) % this.total; },
+                         next() { this.go(this.current + 1); },
+                         prev() { this.go(this.current - 1); },
+                         onMove(e) {
+                             const r = $el.getBoundingClientRect();
+                             const x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+                             const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+                             $el.style.setProperty('--mx', x.toFixed(3));
+                             $el.style.setProperty('--my', y.toFixed(3));
+                         }
+                     }"
+                     @mousemove="onMove($event)"
+                     @touchstart.passive="touchX = $event.touches[0].clientX; touchY = $event.touches[0].clientY"
+                     @touchend.passive="
+                         const dx = $event.changedTouches[0].clientX - touchX;
+                         const dy = $event.changedTouches[0].clientY - touchY;
+                         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                             dx < 0 ? next() : prev();
+                         }
+                     ">
+                    <div class="mk-deck-progress">
+                        <span :style="`width: ${((current + 1) / total) * 100}%`"></span>
+                    </div>
+
+                    <div class="mk-deck-topbar">
+                        <div class="mk-deck-brand">
+                            <div class="mk-deck-brand-logo">S</div>
+                            <div>
+                                <div class="text-xs sm:text-sm font-extrabold text-[#f6f4f2] leading-tight">Seksi Bidang OSIS</div>
+                                <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#85827e]">{{ $site->singkatan }}</div>
+                            </div>
+                        </div>
+                        <div class="mk-deck-counter">
+                            <span class="cur" x-text="String(current + 1).padStart(2, '0')">01</span>
+                            <i>/</i>
+                            <span class="tot">{{ str_pad((string) $sekbids->count(), 2, '0', STR_PAD_LEFT) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mk-deck-stage">
                         @foreach($sekbids as $sekbid)
-                            <article x-show="page === {{ $loop->iteration }}" x-cloak
-                                     x-transition:enter="transition ease-out duration-200"
-                                     x-transition:enter-start="opacity-0 translate-y-2"
-                                     x-transition:enter-end="opacity-100 translate-y-0"
-                                     class="mk-card">
-                                <div class="mk-card__top">
-                                    <span class="mk-index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ str_pad((string) $sekbids->count(), 2, '0', STR_PAD_LEFT) }}</span>
-                                    <i class="fa-solid {{ $sekbidIcons[$loop->index % count($sekbidIcons)] }}"></i>
-                                </div>
-                                <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b8cff]">Sekbid {{ $loop->iteration }}</span>
-                                <h3 class="mk-card__title mt-1 mb-3 text-xl">{{ $sekbid->nama_sekbid }}</h3>
-                                <div class="mt-2 flex flex-wrap gap-2">
-                                    @forelse($sekbid->members as $member)
-                                        <span class="inline-flex items-center gap-2 rounded-full border border-[#dbe7ff] bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#2447a8]">
-                                            <x-avatar :name="$member->nama_anggota" :foto="$member->foto" size="xs" class="!w-6 !h-6 !text-[9px]" />
-                                            <span>{{ $member->nama_anggota }}</span>
-                                        </span>
-                                    @empty
-                                        <span class="text-xs italic text-slate-400">Belum ada anggota terdaftar.</span>
-                                    @endforelse
+                            <article class="mk-slide"
+                                     :class="{
+                                         'is-active': current === {{ $loop->index }},
+                                         'is-left': {{ $loop->index }} < current,
+                                         'is-right': {{ $loop->index }} > current
+                                     }"
+                                     :aria-hidden="current !== {{ $loop->index }}">
+                                <div class="mk-person">
+                                    <div class="mk-photo-area">
+                                        <div class="mk-halo"></div>
+                                        <div class="mk-ring"></div>
+                                        <div class="mk-photo-frame mk-pop-el" style="--d:.05s">
+                                            <i class="fa-solid {{ $sekbidIcons[$loop->index % count($sekbidIcons)] }} text-4xl sm:text-5xl text-white"></i>
+                                        </div>
+                                        <span class="mk-spark s1"></span>
+                                        <span class="mk-spark s2"></span>
+                                        <span class="mk-spark s3"></span>
+                                    </div>
+
+                                    <div class="mk-info">
+                                        <span class="mk-chip mk-deck-el" style="--d:.16s">Sekbid {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                        <h3 class="mk-deck-name mk-deck-el" style="--d:.26s">{{ $sekbid->nama_sekbid }}</h3>
+                                        <p class="mk-deck-pos mk-deck-el" style="--d:.34s">{{ $sekbid->members->count() }} Anggota Terdaftar</p>
+                                        <div class="mk-deck-line mk-deck-el" style="--d:.42s"></div>
+                                        <div class="mk-deck-el flex flex-wrap gap-2 justify-center lg:justify-start" style="--d:.5s">
+                                            @forelse($sekbid->members as $member)
+                                                <span class="inline-flex items-center gap-2 rounded-full border border-[#5b8cff]/30 bg-white/10 backdrop-blur-xs px-3 py-1.5 text-xs font-semibold text-[#f6f4f2]">
+                                                    <x-avatar :name="$member->nama_anggota" :foto="$member->foto" size="xs" class="!w-6 !h-6 !text-[9px]" />
+                                                    <span>{{ $member->nama_anggota }}</span>
+                                                </span>
+                                            @empty
+                                                <p class="mk-deck-motto">Belum ada anggota terdaftar pada seksi bidang ini.</p>
+                                            @endforelse
+                                        </div>
+                                    </div>
                                 </div>
                             </article>
                         @endforeach
                     </div>
 
                     @if($sekbids->count() > 1)
-                        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
-                            <button type="button" @click="page = page > 1 ? page - 1 : total"
-                                    class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors cursor-pointer"
-                                    aria-label="Seksi Bidang Sebelumnya">
-                                <i class="fa-solid fa-chevron-left"></i>
-                            </button>
+                        <button type="button" class="mk-deck-nav prev" @click="prev()" aria-label="Seksi Bidang Sebelumnya">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <button type="button" class="mk-deck-nav next" @click="next()" aria-label="Seksi Bidang Berikutnya">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
 
-                            @for($p = 1; $p <= $sekbids->count(); $p++)
-                                <button type="button" @click="page = {{ $p }}"
-                                        :class="page === {{ $p }} ? 'bg-[#5b8cff] text-white border-[#5b8cff]' : 'border-white/10 text-[#d6d4d1] hover:border-[#5b8cff]/50 hover:text-[#5b8cff]'"
-                                        class="px-3 py-2 rounded-xl border text-xs font-black transition-colors cursor-pointer">
-                                    {{ $p }}
-                                </button>
+                        <nav class="mk-deck-dots" aria-label="Navigasi Seksi Bidang">
+                            @for($p = 0; $p < $sekbids->count(); $p++)
+                                <button type="button"
+                                        class="mk-deck-dot"
+                                        :class="{ 'is-active': current === {{ $p }} }"
+                                        @click="go({{ $p }})"
+                                        aria-label="Ke Sekbid {{ $p + 1 }}"></button>
                             @endfor
-
-                            <button type="button" @click="page = page < total ? page + 1 : 1"
-                                    class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors cursor-pointer"
-                                    aria-label="Seksi Bidang Berikutnya">
-                                <i class="fa-solid fa-chevron-right"></i>
-                            </button>
-                        </div>
+                        </nav>
                     @endif
                 </div>
             @else
@@ -550,53 +604,110 @@
                 </div>
             </div>
 
-            @php
-                $leaderStyles = ['mk-leader--red', 'mk-leader--orange', 'mk-leader--blue', 'mk-leader--mint'];
-            @endphp
             @if($site->pengurus->isNotEmpty())
-                <div id="struktur" class="mt-6" x-data="{ page: 1, total: {{ $site->pengurus->count() }} }">
-                    <div class="max-w-md mx-auto">
-                        @foreach ($site->pengurus as $leader)
-                            @php $leaderStyle = $leaderStyles[$loop->index % count($leaderStyles)]; @endphp
-                            <div x-show="page === {{ $loop->iteration }}" x-cloak
-                                 x-transition:enter="transition ease-out duration-200"
-                                 x-transition:enter-start="opacity-0 translate-y-2"
-                                 x-transition:enter-end="opacity-100 translate-y-0"
-                                 class="mk-leader">
-                                <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#85827e] mb-2">
-                                    {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ str_pad((string) $site->pengurus->count(), 2, '0', STR_PAD_LEFT) }}
-                                </span>
-                                <x-avatar :name="$leader->nama_pengurus" :foto="$leader->foto" size="xl" tone="none"
-                                    class="mk-leader__avatar {{ $leaderStyle }}" />
-                                <h4 class="mk-leader__name">{{ $leader->nama_pengurus }}</h4>
-                                <p class="mk-leader__role">{{ $leader->jabatan_pengurus }}</p>
-                                <p class="mk-leader__meta">{{ $leader->komisi_pengurus }}</p>
+                <div id="struktur" class="mk-deck-wrap mt-6"
+                     x-data="{
+                         current: 0,
+                         total: {{ $site->pengurus->count() }},
+                         touchX: 0,
+                         touchY: 0,
+                         go(i) { this.current = ((i % this.total) + this.total) % this.total; },
+                         next() { this.go(this.current + 1); },
+                         prev() { this.go(this.current - 1); },
+                         onMove(e) {
+                             const r = $el.getBoundingClientRect();
+                             const x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+                             const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+                             $el.style.setProperty('--mx', x.toFixed(3));
+                             $el.style.setProperty('--my', y.toFixed(3));
+                         }
+                     }"
+                     @mousemove="onMove($event)"
+                     @touchstart.passive="touchX = $event.touches[0].clientX; touchY = $event.touches[0].clientY"
+                     @touchend.passive="
+                         const dx = $event.changedTouches[0].clientX - touchX;
+                         const dy = $event.changedTouches[0].clientY - touchY;
+                         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                             dx < 0 ? next() : prev();
+                         }
+                     ">
+                    <div class="mk-deck-progress">
+                        <span :style="`width: ${((current + 1) / total) * 100}%`"></span>
+                    </div>
+
+                    <div class="mk-deck-topbar">
+                        <div class="mk-deck-brand">
+                            <div class="mk-deck-brand-logo">{{ strtoupper(substr($site->singkatan ?: 'M', 0, 1)) }}</div>
+                            <div>
+                                <div class="text-xs sm:text-sm font-extrabold text-[#f6f4f2] leading-tight">Kepengurusan {{ $site->singkatan }}</div>
+                                <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#85827e]">{{ $site->namaLengkap }}</div>
                             </div>
+                        </div>
+                        <div class="mk-deck-counter">
+                            <span class="cur" x-text="String(current + 1).padStart(2, '0')">01</span>
+                            <i>/</i>
+                            <span class="tot">{{ str_pad((string) $site->pengurus->count(), 2, '0', STR_PAD_LEFT) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mk-deck-stage">
+                        @foreach ($site->pengurus as $leader)
+                            <article class="mk-slide"
+                                     :class="{
+                                         'is-active': current === {{ $loop->index }},
+                                         'is-left': {{ $loop->index }} < current,
+                                         'is-right': {{ $loop->index }} > current
+                                     }"
+                                     :aria-hidden="current !== {{ $loop->index }}">
+                                <div class="mk-person">
+                                    <div class="mk-photo-area">
+                                        <div class="mk-halo"></div>
+                                        <div class="mk-ring"></div>
+                                        <div class="mk-photo-frame mk-pop-el" style="--d:.05s">
+                                            @if(filled($leader->foto))
+                                                <img src="{{ Storage::url($leader->foto) }}" alt="Foto {{ $leader->nama_pengurus }}" draggable="false">
+                                            @else
+                                                <span class="text-4xl sm:text-5xl font-black text-white select-none">
+                                                    {{ collect(explode(' ', trim($leader->nama_pengurus)))->filter()->take(2)->map(fn($w) => strtoupper(substr($w, 0, 1)))->implode('') }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                        <span class="mk-spark s1"></span>
+                                        <span class="mk-spark s2"></span>
+                                        <span class="mk-spark s3"></span>
+                                    </div>
+
+                                    <div class="mk-info">
+                                        <span class="mk-chip mk-deck-el" style="--d:.16s">{{ $leader->komisi_pengurus ?: 'Pengurus Inti' }}</span>
+                                        <h3 class="mk-deck-name mk-deck-el" style="--d:.26s">{{ $leader->nama_pengurus }}</h3>
+                                        <p class="mk-deck-pos mk-deck-el" style="--d:.34s">{{ $leader->jabatan_pengurus }}</p>
+                                        <div class="mk-deck-line mk-deck-el" style="--d:.42s"></div>
+                                        <p class="mk-deck-motto mk-deck-el" style="--d:.5s">
+                                            Mengemban amanah sebagai {{ $leader->jabatan_pengurus }} di {{ $site->namaLengkap }} dengan integritas dan dedikasi penuh.
+                                        </p>
+                                    </div>
+                                </div>
+                            </article>
                         @endforeach
                     </div>
 
                     @if($site->pengurus->count() > 1)
-                        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
-                            <button type="button" @click="page = page > 1 ? page - 1 : total"
-                                    class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors cursor-pointer"
-                                    aria-label="Pengurus Sebelumnya">
-                                <i class="fa-solid fa-chevron-left"></i>
-                            </button>
+                        <button type="button" class="mk-deck-nav prev" @click="prev()" aria-label="Pengurus Sebelumnya">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <button type="button" class="mk-deck-nav next" @click="next()" aria-label="Pengurus Berikutnya">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
 
-                            @for($p = 1; $p <= $site->pengurus->count(); $p++)
-                                <button type="button" @click="page = {{ $p }}"
-                                        :class="page === {{ $p }} ? 'bg-[#5b8cff] text-white border-[#5b8cff]' : 'border-white/10 text-[#d6d4d1] hover:border-[#5b8cff]/50 hover:text-[#5b8cff]'"
-                                        class="px-3 py-2 rounded-xl border text-xs font-black transition-colors cursor-pointer">
-                                    {{ $p }}
-                                </button>
+                        <nav class="mk-deck-dots" aria-label="Navigasi Pengurus">
+                            @for($p = 0; $p < $site->pengurus->count(); $p++)
+                                <button type="button"
+                                        class="mk-deck-dot"
+                                        :class="{ 'is-active': current === {{ $p }} }"
+                                        @click="go({{ $p }})"
+                                        aria-label="Ke Pengurus {{ $p + 1 }}"></button>
                             @endfor
-
-                            <button type="button" @click="page = page < total ? page + 1 : 1"
-                                    class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors cursor-pointer"
-                                    aria-label="Pengurus Berikutnya">
-                                <i class="fa-solid fa-chevron-right"></i>
-                            </button>
-                        </div>
+                        </nav>
                     @endif
                 </div>
             @else
@@ -2326,6 +2437,507 @@
 
         :is(html.mk-light .landing-page, .landing-page.mk-light) .text-white\/25 {
             color: rgba(0, 0, 0, 0.25) !important;
+        }
+
+        /* ==================== DECK SLIDER (SEKBID & KEPENGURUSAN) ==================== */
+        .mk-deck-wrap {
+            --deck-ease: cubic-bezier(.22, 1, .36, 1);
+            --deck-soft: cubic-bezier(.4, 0, .2, 1);
+            --mx: 0;
+            --my: 0;
+            position: relative;
+            border-radius: 1.5rem;
+            border: 1px solid var(--mk-line);
+            background:
+                radial-gradient(800px 500px at 15% 15%, rgba(91, 140, 255, 0.14) 0%, transparent 60%),
+                radial-gradient(700px 500px at 85% 85%, rgba(31, 111, 214, 0.12) 0%, transparent 60%),
+                rgba(255, 255, 255, 0.02);
+            overflow: hidden;
+            padding: 1.5rem 1.25rem 4.75rem;
+        }
+
+        @media (min-width: 881px) {
+            .mk-deck-wrap {
+                padding: 2.25rem 4.75rem 4.75rem;
+            }
+        }
+
+        .mk-deck-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            z-index: 20;
+            background: rgba(91, 140, 255, 0.14);
+        }
+
+        .mk-deck-progress span {
+            display: block;
+            height: 100%;
+            border-radius: 0 3px 3px 0;
+            background: linear-gradient(90deg, #8ec7ff, #2f80ed);
+            box-shadow: 0 0 14px rgba(47, 128, 237, 0.85);
+            transition: width .7s var(--deck-ease);
+        }
+
+        .mk-deck-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 15;
+        }
+
+        .mk-deck-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .mk-deck-brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: #fff;
+            background: linear-gradient(135deg, #58a6ff, #1f6fd6);
+            box-shadow: 0 10px 22px -10px rgba(31, 111, 214, 0.9);
+        }
+
+        .mk-deck-counter {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 4px;
+            font-weight: 800;
+            color: #8ec7ff;
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(91, 140, 255, 0.25);
+            backdrop-filter: blur(10px);
+        }
+
+        .mk-deck-counter .cur {
+            font-size: 1.05rem;
+            color: #58a6ff;
+        }
+
+        .mk-deck-counter i {
+            font-style: normal;
+            opacity: 0.45;
+            margin: 0 2px;
+        }
+
+        .mk-deck-counter .tot {
+            opacity: 0.6;
+        }
+
+        .mk-deck-stage {
+            position: relative;
+            perspective: 1600px;
+            min-height: 370px;
+            display: grid;
+            align-items: center;
+        }
+
+        @media (max-width: 880px) {
+            .mk-deck-stage {
+                min-height: 460px;
+            }
+        }
+
+        .mk-slide {
+            grid-area: 1 / 1;
+            width: 100%;
+            opacity: 0;
+            pointer-events: none;
+            filter: blur(8px);
+            transform: scale(0.92);
+            transition:
+                opacity .6s var(--deck-soft),
+                transform .75s var(--deck-ease),
+                filter .6s var(--deck-soft);
+            will-change: transform, opacity, filter;
+        }
+
+        .mk-slide.is-left {
+            transform: translateX(-10vw) scale(0.9) rotateY(6deg);
+        }
+
+        .mk-slide.is-right {
+            transform: translateX(10vw) scale(0.9) rotateY(-6deg);
+        }
+
+        .mk-slide.is-active {
+            opacity: 1;
+            pointer-events: auto;
+            filter: blur(0);
+            transform: none;
+        }
+
+        .mk-person {
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+            align-items: center;
+            gap: clamp(24px, 4.5vw, 60px);
+        }
+
+        @media (max-width: 880px) {
+            .mk-person {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                text-align: center;
+                justify-items: center;
+            }
+        }
+
+        .mk-photo-area {
+            position: relative;
+            width: clamp(170px, 28vw, 290px);
+            aspect-ratio: 1 / 1;
+            display: grid;
+            place-items: center;
+            justify-self: center;
+            transition: transform .5s var(--deck-ease);
+            transform: translate3d(calc(var(--mx) * 10px), calc(var(--my) * 10px), 0);
+        }
+
+        @media (max-width: 880px) {
+            .mk-photo-area {
+                width: clamp(150px, 44vw, 220px);
+            }
+        }
+
+        .mk-halo {
+            position: absolute;
+            inset: 4%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 24%, #d6ecff 0%, #8ec7ff 38%, #2f80ed 100%);
+            box-shadow:
+                0 28px 52px -20px rgba(31, 111, 214, 0.72),
+                inset 0 0 56px rgba(255, 255, 255, 0.42);
+            animation: mkBreathe 6s ease-in-out infinite;
+            overflow: hidden;
+        }
+
+        @keyframes mkBreathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.035); }
+        }
+
+        .mk-halo::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.6) 50%, transparent 62%);
+            background-size: 250% 250%;
+            animation: mkShine 6s linear infinite;
+            mix-blend-mode: screen;
+        }
+
+        @keyframes mkShine {
+            0% { background-position: 150% 150%; }
+            100% { background-position: -50% -50%; }
+        }
+
+        .mk-ring {
+            position: absolute;
+            inset: -6%;
+            border-radius: 50%;
+            border: 2px dashed rgba(88, 166, 255, 0.38);
+            animation: mkSpin 30s linear infinite;
+        }
+
+        @keyframes mkSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .mk-photo-frame {
+            position: relative;
+            z-index: 2;
+            width: 78%;
+            height: 78%;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 30px rgba(11, 42, 85, 0.35);
+            background: linear-gradient(145deg, rgba(15, 43, 82, 0.85), rgba(31, 111, 214, 0.9));
+            border: 3px solid rgba(255, 255, 255, 0.45);
+        }
+
+        .mk-photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .mk-spark {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 3;
+            background: linear-gradient(135deg, #ffffff, #8ec7ff);
+            box-shadow: 0 0 18px rgba(88, 166, 255, 0.9);
+        }
+
+        .mk-spark.s1 { width: 13px; height: 13px; top: 6%; right: 10%; animation: mkFloaty 4.2s ease-in-out infinite; }
+        .mk-spark.s2 { width: 9px; height: 9px; bottom: 18%; left: 4%; animation: mkFloaty 5.6s ease-in-out infinite reverse; }
+        .mk-spark.s3 { width: 7px; height: 7px; top: 30%; left: 0%; animation: mkFloaty 6.8s ease-in-out infinite; }
+
+        @keyframes mkFloaty {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .mk-info {
+            min-width: 0;
+        }
+
+        .mk-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 15px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #8ec7ff;
+            background: rgba(91, 140, 255, 0.12);
+            border: 1px solid rgba(91, 140, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .mk-chip::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #58a6ff;
+            box-shadow: 0 0 0 4px rgba(88, 166, 255, 0.2);
+        }
+
+        .mk-deck-name {
+            margin: 16px 0 6px;
+            font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -0.025em;
+            background: linear-gradient(115deg, #ffffff 0%, #8ec7ff 55%, #58a6ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            overflow-wrap: break-word;
+        }
+
+        .mk-deck-pos {
+            font-size: clamp(0.92rem, 1.35vw, 1.12rem);
+            font-weight: 700;
+            color: #7aa5ff;
+        }
+
+        .mk-deck-line {
+            width: 64px;
+            height: 4px;
+            border-radius: 4px;
+            margin: 18px 0;
+            background: linear-gradient(90deg, #2f80ed, #9fd0ff);
+            box-shadow: 0 4px 14px -4px rgba(47, 128, 237, 0.8);
+        }
+
+        @media (max-width: 880px) {
+            .mk-deck-line {
+                margin: 14px auto;
+            }
+        }
+
+        .mk-deck-motto {
+            font-size: 0.9rem;
+            line-height: 1.75;
+            color: #a7a4a1;
+            max-width: 48ch;
+            font-weight: 500;
+        }
+
+        @media (max-width: 880px) {
+            .mk-deck-motto {
+                margin-inline: auto;
+            }
+        }
+
+        .mk-deck-el {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity .65s var(--deck-ease), transform .75s var(--deck-ease);
+            transition-delay: 0s;
+        }
+
+        .mk-slide.is-active .mk-deck-el {
+            opacity: 1;
+            transform: none;
+            transition-delay: var(--d, 0s);
+        }
+
+        .mk-pop-el {
+            opacity: 0;
+            transform: scale(0.84) translateY(22px) rotate(-4deg);
+            transition: opacity .75s var(--deck-ease), transform .9s var(--deck-ease);
+            transition-delay: 0s;
+        }
+
+        .mk-slide.is-active .mk-pop-el {
+            opacity: 1;
+            transform: none;
+            transition-delay: var(--d, 0.05s);
+        }
+
+        .mk-deck-nav {
+            position: absolute;
+            top: 50%;
+            z-index: 20;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            cursor: pointer;
+            color: #8ec7ff;
+            background: rgba(17, 19, 24, 0.85);
+            border: 1px solid rgba(91, 140, 255, 0.28);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.85);
+            transition: transform .35s var(--deck-ease), background .25s ease, color .25s ease;
+        }
+
+        .mk-deck-nav:hover {
+            transform: translateY(-50%) scale(1.1);
+            background: linear-gradient(135deg, #58a6ff, #1f6fd6);
+            color: #fff;
+        }
+
+        .mk-deck-nav:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .mk-deck-nav.prev { left: 16px; }
+        .mk-deck-nav.next { right: 16px; }
+
+        .mk-deck-dots {
+            position: absolute;
+            z-index: 20;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: calc(100% - 140px);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mk-deck-dot {
+            width: 9px;
+            height: 9px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            background: rgba(91, 140, 255, 0.28);
+            transition: all .4s var(--deck-ease);
+        }
+
+        .mk-deck-dot:hover {
+            background: rgba(91, 140, 255, 0.6);
+        }
+
+        .mk-deck-dot.is-active {
+            width: 28px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #8ec7ff, #2f80ed);
+            box-shadow: 0 0 14px rgba(47, 128, 237, 0.75);
+        }
+
+        @media (max-width: 880px) {
+            .mk-deck-nav {
+                top: auto;
+                bottom: 14px;
+                transform: none;
+                width: 42px;
+                height: 42px;
+            }
+            .mk-deck-nav:hover { transform: scale(1.08); }
+            .mk-deck-nav:active { transform: scale(0.94); }
+            .mk-deck-nav.prev { left: 16px; }
+            .mk-deck-nav.next { right: 16px; }
+            .mk-deck-dots { bottom: 28px; }
+        }
+
+        /* Light Mode overrides for Deck Slider */
+        :is(html.mk-light .landing-page, .landing-page.mk-light) .mk-deck-wrap {
+            background:
+                radial-gradient(900px 600px at 12% 8%, #ffffff 0%, transparent 62%),
+                radial-gradient(800px 600px at 88% 92%, #cfe6ff 0%, transparent 62%),
+                linear-gradient(160deg, #eef6ff 0%, #d9e9ff 55%, #f6fbff 100%);
+            border-color: rgba(47, 128, 237, 0.18);
+        }
+
+        :is(html.mk-light .landing-page, .landing-page.mk-light) .mk-deck-counter {
+            color: #14539e;
+            background: rgba(255, 255, 255, 0.78);
+            border-color: rgba(47, 128, 237, 0.22);
+        }
+
+        :is(html.mk-light .landing-page, .landing-page.mk-light) .mk-deck-counter .cur {
+            color: #1f6fd6;
+        }
+
+        :is(html.mk-light .landing-page, .landing-page.mk-light) .mk-chip {
+            color: #14539e;
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(47, 128, 237, 0.24);
+        }
+
+        :is(html.mk-light .landing-page, .landing-page.mk-light) .mk-deck-name {
+            background: linear-gradient(115deg, #0b3f8f 0%, #2f80ed 58%, #6fb5ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        :is(html.mk-light .landing-page, .landing-page.mk-light) .mk-deck-pos {
+            color: #14539e;
+        }
+
+        :is(html.mk-light .landing-page, .landing-page.mk-light) .mk-deck-motto {
+            color: #4a6b96;
+        }
+
+        :is(html.mk-light .landing-page, .landing-page.mk-light) .mk-deck-nav {
+            color: #14539e;
+            background: rgba(255, 255, 255, 0.86);
+            border-color: rgba(47, 128, 237, 0.2);
+            box-shadow: 0 14px 28px -16px rgba(11, 42, 85, 0.55);
+        }
+
+        :is(html.mk-light .landing-page, .landing-page.mk-light) .mk-deck-nav:hover {
+            color: #fff;
         }
 
         @media (prefers-reduced-motion: reduce) {
