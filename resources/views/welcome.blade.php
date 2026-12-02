@@ -178,6 +178,11 @@
                              dx < 0 ? next() : prev();
                          }
                      ">
+                    <div class="mk-deck-blobs" aria-hidden="true">
+                        <span class="b1"></span>
+                        <span class="b2"></span>
+                    </div>
+
                     <div class="mk-deck-progress">
                         <span :style="`width: ${((current + 1) / total) * 100}%`"></span>
                     </div>
@@ -631,6 +636,11 @@
                              dx < 0 ? next() : prev();
                          }
                      ">
+                    <div class="mk-deck-blobs" aria-hidden="true">
+                        <span class="b1"></span>
+                        <span class="b2"></span>
+                    </div>
+
                     <div class="mk-deck-progress">
                         <span :style="`width: ${((current + 1) / total) * 100}%`"></span>
                     </div>
@@ -663,15 +673,22 @@
                                     <div class="mk-photo-area">
                                         <div class="mk-halo"></div>
                                         <div class="mk-ring"></div>
-                                        <div class="mk-photo-frame mk-pop-el" style="--d:.05s">
-                                            @if(filled($leader->foto))
+                                        @if(filled($leader->foto))
+                                            <div class="mk-photo-frame mk-pop-el" style="--d:.05s">
                                                 <img src="{{ Storage::url($leader->foto) }}" alt="Foto {{ $leader->nama_pengurus }}" draggable="false">
-                                            @else
-                                                <span class="text-4xl sm:text-5xl font-black text-white select-none">
-                                                    {{ collect(explode(' ', trim($leader->nama_pengurus)))->filter()->take(2)->map(fn($w) => strtoupper(substr($w, 0, 1)))->implode('') }}
-                                                </span>
-                                            @endif
-                                        </div>
+                                            </div>
+                                        @else
+                                            <svg class="mk-photo-cutout mk-pop-el" style="--d:.05s" viewBox="0 0 420 560" aria-label="Foto {{ $leader->nama_pengurus }}">
+                                                <defs>
+                                                    <linearGradient id="sil-{{ $loop->index }}" x1="0" y1="0" x2="0.35" y2="1">
+                                                        <stop offset="0" stop-color="#e3f1ff"/>
+                                                        <stop offset="1" stop-color="#1f6fd6"/>
+                                                    </linearGradient>
+                                                </defs>
+                                                <circle cx="210" cy="178" r="102" fill="url(#sil-{{ $loop->index }})"/>
+                                                <path d="M28 560c0-142 82-212 182-212s182 70 182 212z" fill="url(#sil-{{ $loop->index }})"/>
+                                            </svg>
+                                        @endif
                                         <span class="mk-spark s1"></span>
                                         <span class="mk-spark s2"></span>
                                         <span class="mk-spark s3"></span>
@@ -2675,9 +2692,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 20px 30px rgba(11, 42, 85, 0.35);
-            background: linear-gradient(145deg, rgba(15, 43, 82, 0.85), rgba(31, 111, 214, 0.9));
-            border: 3px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 20px 30px rgba(11, 42, 85, 0.28);
+            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.25), rgba(31, 111, 214, 0.2));
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
         }
 
         .mk-photo-frame img {
@@ -2685,6 +2703,36 @@
             height: 100%;
             object-fit: cover;
         }
+
+        .mk-photo-cutout {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-height: 94%;
+            object-fit: contain;
+            object-position: bottom center;
+            transform-origin: bottom center;
+            filter: drop-shadow(0 24px 28px rgba(11, 42, 85, 0.35));
+        }
+
+        .mk-deck-blobs {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            filter: blur(65px);
+            opacity: 0.45;
+        }
+
+        .mk-deck-blobs span {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #a9d6ff, #4a9bf5 70%);
+        }
+
+        .mk-deck-blobs .b1 { width: 260px; height: 260px; left: -60px; top: -60px; }
+        .mk-deck-blobs .b2 { width: 220px; height: 220px; right: -50px; bottom: -50px; }
 
         .mk-spark {
             position: absolute;

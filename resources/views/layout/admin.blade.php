@@ -145,10 +145,10 @@
       }"
       :class="isResizing ? 'select-none cursor-col-resize' : ''">
 
-    <div class="min-h-full flex">
+    <div class="h-dvh flex overflow-hidden">
         <!-- SIDEBAR FOR DESKTOP -->
         <aside id="app-sidebar"
-               class="hidden lg:flex lg:flex-col relative bg-white border-r border-slate-200/90 shrink-0 select-none"
+               class="hidden lg:flex lg:flex-col relative h-full bg-white border-r border-slate-200/90 shrink-0 select-none overflow-hidden"
                :class="{ 'minimized': sidebarMinimized, 'resizing': isResizing }"
                :style="{ width: sidebarMinimized ? '4.5rem' : sidebarWidth + 'px' }">
             @include('layout.sidebar')

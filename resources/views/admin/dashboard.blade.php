@@ -18,14 +18,63 @@
         </div>
     </div>
 
+    <!-- AKSES CEPAT -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">Akses Cepat:</span>
+
+            <a href="{{ route('admin.penilaian') }}"
+               class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors">
+                <i class="fa-solid fa-chart-simple text-xs"></i>
+                <span>Penilaian</span>
+            </a>
+
+            @if($bisaLihatAspirasi)
+                <a href="{{ route('admin.aspirasi') }}"
+                   class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold transition-colors">
+                    <i class="fa-solid fa-inbox text-xs"></i>
+                    <span>Aspirasi</span>
+                    @if($aspirasiMenunggu > 0)
+                        <span class="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black leading-none">{{ $aspirasiMenunggu }}</span>
+                    @endif
+                </a>
+            @endif
+
+            @if($bisaLihatKegiatan)
+                <a href="{{ route('admin.kegiatan') }}"
+                   class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-colors">
+                    <i class="fa-solid fa-calendar-days text-xs"></i>
+                    <span>Kegiatan</span>
+                </a>
+                <a href="{{ route('admin.sekbid') }}"
+                   class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition-colors">
+                    <i class="fa-solid fa-layer-group text-xs"></i>
+                    <span>Sekbid</span>
+                </a>
+                <a href="{{ route('admin.rekap') }}"
+                   class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold transition-colors">
+                    <i class="fa-solid fa-chart-pie text-xs"></i>
+                    <span>Rekap Visual</span>
+                </a>
+            @endif
+
+            <a href="{{ route('admin.notifikasi') }}"
+               class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors ml-auto">
+                <i class="fa-regular fa-bell text-xs"></i>
+                <span>Notifikasi</span>
+            </a>
+        </div>
+    </div>
+
     <!-- RINGKASAN STATISTIK -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
         <!-- Card 1 -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+        <a href="{{ $bisaLihatKegiatan ? route('admin.sekbid') : '#' }}"
+           class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3 hover:border-blue-300 hover:shadow-md transition-all group block">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Sekbid</span>
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-blue-600 transition-colors">Total Sekbid</span>
                 <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
-                    <i class="fa-solid fa-network-wired"></i>
+                    <i class="fa-solid fa-layer-group"></i>
                 </div>
             </div>
             <div>
@@ -34,12 +83,13 @@
                     <i class="fa-solid fa-circle-check text-[10px]"></i> {{ $totalSekbid }} Seksi Bidang Aktif
                 </p>
             </div>
-        </div>
+        </a>
 
         <!-- Card 2: Anggota sesuai cakupan pengguna -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+        <a href="{{ auth()->user()?->hasAnyRole(['admin', 'ketua', 'komc']) ? route('admin.anggota.index') : ($bisaLihatKegiatan ? route('admin.sekbid') : '#') }}"
+           class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3 hover:border-violet-300 hover:shadow-md transition-all group block">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Anggota</span>
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-violet-600 transition-colors">Total Anggota</span>
                 <div class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-sm font-bold">
                     <i class="fa-solid fa-users"></i>
                 </div>
@@ -50,13 +100,14 @@
                     <i class="fa-solid fa-user-check text-[10px]"></i> Sesuai cakupan akses Anda
                 </p>
             </div>
-        </div>
+        </a>
 
         @if($bisaLihatAspirasi)
             <!-- Card 3 -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+            <a href="{{ route('admin.aspirasi') }}"
+               class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3 hover:border-indigo-300 hover:shadow-md transition-all group block">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Aspirasi Masuk</span>
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-indigo-600 transition-colors">Aspirasi Masuk</span>
                     <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">
                         <i class="fa-solid fa-inbox"></i>
                     </div>
@@ -67,14 +118,15 @@
                         <i class="fa-solid fa-arrow-up text-[10px]"></i> {{ $aspirasiMenunggu }} Menunggu Ditinjau
                     </p>
                 </div>
-            </div>
+            </a>
         @endif
 
         @if($bisaLihatPenilaian)
             <!-- Card 4: Indeks Kinerja -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+            <a href="{{ route('admin.penilaian') }}"
+               class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3 hover:border-emerald-300 hover:shadow-md transition-all group block">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Indeks Kinerja</span>
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-emerald-600 transition-colors">Indeks Kinerja</span>
                     <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">
                         <i class="fa-solid fa-award"></i>
                     </div>
@@ -88,14 +140,15 @@
                     </p>
                     <p class="text-[11px] text-slate-400 mt-1.5">Dari {{ $totalPenilaian }} data penilaian</p>
                 </div>
-            </div>
+            </a>
         @endif
 
         @if($bisaLihatKegiatan)
             <!-- Card 5: Progja Terlaksana -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+            <a href="{{ route('admin.kegiatan') }}"
+               class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3 hover:border-amber-300 hover:shadow-md transition-all group block">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Progja Terlaksana</span>
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-amber-600 transition-colors">Progja Terlaksana</span>
                     <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">
                         <i class="fa-solid fa-list-check"></i>
                     </div>
@@ -106,7 +159,7 @@
                         <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> Dari {{ $totalProgja }} Program Kerja
                     </p>
                 </div>
-            </div>
+            </a>
         @endif
     </div>
 
