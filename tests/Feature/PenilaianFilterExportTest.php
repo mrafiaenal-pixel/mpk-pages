@@ -435,7 +435,14 @@ class PenilaianFilterExportTest extends TestCase
             'kode_kategori' => 'SARPRAS',
         ]);
 
-        $this->actingAs($this->ketuaMpk)
+        $komb = User::create([
+            'username' => 'komb_asp_test',
+            'email' => 'komb_asp_test@osis.id',
+            'password' => Hash::make('password'),
+            'role' => 'komb',
+        ]);
+
+        $this->actingAs($komb)
             ->patch(route('admin.aspirasi.update', $aspirasi->id_aspirasi), [
                 'status_aspirasi' => 'proses',
                 'tanggapan_mpk' => 'Sedang kami jadwalkan.',
@@ -448,7 +455,7 @@ class PenilaianFilterExportTest extends TestCase
             'tanggapan_mpk' => 'Sedang kami jadwalkan.',
         ]);
 
-        $this->actingAs($this->ketuaMpk)->get(route('admin.aspirasi', ['q' => 'Proyektor']))
+        $this->actingAs($komb)->get(route('admin.aspirasi', ['q' => 'Proyektor']))
             ->assertOk()
             ->assertSee('Proyektor Rusak');
     }
@@ -463,7 +470,14 @@ class PenilaianFilterExportTest extends TestCase
             'kode_kategori' => 'SARPRAS',
         ]);
 
-        $response = $this->actingAs($this->ketuaMpk)->get(route('admin.aspirasi.export'));
+        $komb = User::create([
+            'username' => 'komb_export_test',
+            'email' => 'komb_export_test@osis.id',
+            'password' => Hash::make('password'),
+            'role' => 'komb',
+        ]);
+
+        $response = $this->actingAs($komb)->get(route('admin.aspirasi.export'));
 
         $response->assertOk();
         $this->assertStringContainsString('Sampah Pilah', $response->streamedContent());

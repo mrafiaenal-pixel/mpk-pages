@@ -52,7 +52,7 @@
                 <div class="space-y-1.5">
                     <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Buat Akun Baru</h1>
                     <p class="text-sm text-slate-500 leading-relaxed">
-                        Lengkapi formulir di bawah ini untuk mendaftar akun portal {{ $site->singkatan }}.
+                        Lengkapi formulir di bawah ini untuk mendaftar akun umum dan menyampaikan aspirasi di portal {{ $site->singkatan }}.
                     </p>
                 </div>
 

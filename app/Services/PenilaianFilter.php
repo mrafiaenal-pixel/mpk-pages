@@ -26,7 +26,7 @@ class PenilaianFilter
         $user ??= $request->user();
 
         $query = Assesment::query()
-            ->with(['divisionMember.division', 'user', 'aspect'])
+            ->with(['divisionMember.division', 'user', 'aspect', 'validator'])
             ->visibleTo($user)
             ->latest('id');
 

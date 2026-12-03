@@ -20,15 +20,7 @@ class AspirationCategory extends Model
 
     protected $keyType = 'string';
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-    protected $fillable = [
-        'kode_kategori',
-        'nama_kategori',
-    ];
+    // Mass assignable diatur lewat attribute #[Fillable] di atas class.
 
     public function aspirations(): HasMany
     {

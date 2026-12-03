@@ -15,12 +15,14 @@ use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RekapController;
+use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\WorkProgramController;
 use App\Models\Aspiration;
 use App\Models\Division;
 use App\Models\FotoDokumentasi;
 use App\Models\KategoriAspirasi;
 use App\Models\WorkProgram;
+use App\Services\GdsLeaderboard;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -49,9 +51,11 @@ Route::get('/', function () {
     $progjaSelesai = WorkProgram::whereIn('status_progja', ['terlaksana', 'selesai'])->count();
     $persentaseProgja = $totalProgja > 0 ? round(($progjaSelesai / $totalProgja) * 100) : 0;
 
+    $topGds = GdsLeaderboard::topThree();
+
     return view('welcome', compact(
         'kategoris', 'sekbids', 'progjas', 'recentAspirasi', 'fotoDokumentasi',
-        'totalAspirasi', 'totalProgja', 'persentaseProgja'
+        'totalAspirasi', 'totalProgja', 'persentaseProgja', 'topGds'
     ));
 })->name('home');
 
@@ -65,8 +69,8 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Profile routes (all authenticated users)
-Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
+// Profile routes (authenticated dashboard users)
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role'])->group(function () {
     Route::get('/search', [AdminController::class, 'search'])->name('search');
     Route::get('/notifikasi', [AdminController::class, 'notifikasi'])->name('notifikasi');
 
@@ -104,8 +108,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:ketua,komc'])-
     Route::delete('/dokumentasi/{fotoDokumentasi}', [FotoDokumentasiController::class, 'destroy'])->name('dokumentasi.destroy');
 });
 
-// API chart hanya untuk pengguna yang login.
-Route::middleware('auth')->group(function () {
+// Kelola akun pengguna: admin dan guru.
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,guru'])->group(function () {
+    Route::get('/akun', [UserManagementController::class, 'index'])->name('akun.index');
+    Route::post('/akun', [UserManagementController::class, 'store'])->name('akun.store');
+    Route::patch('/akun/{user}', [UserManagementController::class, 'update'])->name('akun.update');
+    Route::delete('/akun/{user}', [UserManagementController::class, 'destroy'])->name('akun.destroy');
+});
+
+// API chart hanya untuk pengguna dashboard yang login.
+Route::middleware(['auth', 'role'])->group(function () {
     Route::get('/api/penilaian/gds-piket', [PenilaianController::class, 'getGdsPiketData'])
         ->name('api.penilaian.gds-piket');
     Route::get('/api/penilaian/aspek', [PenilaianController::class, 'getAspekData'])
@@ -141,6 +153,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role'])->group(func
     // anggota only can input (store), not edit/delete
     Route::get('/penilaian', [PenilaianController::class, 'index'])->name('penilaian');
     Route::post('/penilaian', [PenilaianController::class, 'store'])->name('penilaian.store');
+    Route::post('/penilaian/validasi-sekbid', [PenilaianController::class, 'validasiSekbid'])->name('penilaian.validasi-sekbid');
+    Route::post('/penilaian/validasi-semua-sekbid', [PenilaianController::class, 'validasiSemuaSekbid'])->name('penilaian.validasi-semua-sekbid');
     // Only komc, ketua, and guru can edit/delete assessments
     Route::delete('/penilaian/{penilaian}', [PenilaianController::class, 'destroy'])->name('penilaian.destroy');
     Route::get('/penilaian/export', [PenilaianController::class, 'export'])->name('penilaian.export');
@@ -153,8 +167,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role'])->group(func
         Route::get('/rekap/export-pdf', [RekapController::class, 'exportPdf'])->name('rekap.export.pdf');
     });
 
-    // Aspirasi hanya untuk Kom B, Kom C, Ketua, Guru (admin diizinkan middleware)
-    Route::middleware('role:komb,komc,ketua,guru')->group(function () {
+    // Aspirasi hanya untuk Kom B (aspirasi OSIS) dan Guru (aspirasi sekolah); admin diizinkan middleware.
+    Route::middleware('role:komb,guru')->group(function () {
         Route::get('/aspirasi', [AspirationManagementController::class, 'index'])->name('aspirasi');
         Route::patch('/aspirasi/{aspirasi}', [AspirationManagementController::class, 'update'])->name('aspirasi.update');
         Route::get('/aspirasi/export', [AspirationManagementController::class, 'export'])->name('aspirasi.export');

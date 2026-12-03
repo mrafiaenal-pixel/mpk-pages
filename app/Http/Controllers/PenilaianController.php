@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePenilaianRequest;
+use App\Http\Requests\ValidateAllSekbidRequest;
+use App\Http\Requests\ValidateSekbidRequest;
 use App\Models\AspekPenilaian;
 use App\Models\Assesment;
+use App\Models\User;
+use App\Models\ValidasiSekbid;
 use App\Services\PenilaianFilter;
 use App\Services\PenilaiSkor;
 use App\Services\SiteSettings;
 use Barryvdh\DomPDF\PDF as Pdf;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,16 +41,31 @@ class PenilaianController extends Controller
             ->withQueryString();
 
         $divisiId = $request->filled('divisi') ? (int) $request->input('divisi') : null;
+        $periodeInput = (string) $request->input('periode_bulan', '');
+        $periodeBulan = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $periodeInput)
+            ? $periodeInput
+            : now()->format('Y-m');
+
+        $divisiList = $this->filter->divisiTersedia($user);
+        $validasiSekbidMap = ValidasiSekbid::query()
+            ->with('validator')
+            ->where('periode_bulan', $periodeBulan)
+            ->whereIn('id_sekbid', $divisiList->pluck('id'))
+            ->get()
+            ->keyBy('id_sekbid');
 
         return view('admin.penilaian', [
             'penilaians' => $penilaians,
-            'divisiList' => $this->filter->divisiTersedia($user),
+            'divisiList' => $divisiList,
             'anggotaList' => $this->filter->anggotaTersedia($user, $divisiId),
             'penilaiList' => $this->filter->penilaiTersedia($user),
             'filterAktif' => $this->filter->parameterAktif($request),
             'statistik' => $this->ringkasan($this->filter->build($request, $user)),
             'userRole' => $user->role,
             'showEditButtons' => $user->canManagePenilaian(),
+            'canValidatePenilaian' => $user->canValidatePenilaian(),
+            'periodeBulan' => $periodeBulan,
+            'validasiSekbidMap' => $validasiSekbidMap,
         ]);
     }
 
@@ -95,6 +115,143 @@ class PenilaianController extends Controller
     }
 
     /**
+     * Validasi hasil penilaian per seksi bidang (sekali setiap bulan) oleh Guru atau Admin.
+     */
+    public function validasiSekbid(ValidateSekbidRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        abort_unless($user->canValidatePenilaian(), 403);
+
+        /** @var array{id_sekbid: int|string, periode_bulan: string, status_validasi: string, catatan_validasi?: ?string} $validated */
+        $validated = $request->validated();
+        $idSekbid = (int) $validated['id_sekbid'];
+
+        abort_unless($user->canAccessDivision($idSekbid), 403);
+
+        $periodeBulan = $validated['periode_bulan'];
+        $periodeLabel = Carbon::createFromFormat('Y-m', $periodeBulan)->translatedFormat('F Y');
+
+        if (ValidasiSekbid::where('id_sekbid', $idSekbid)->where('periode_bulan', $periodeBulan)->exists()) {
+            return redirect()->back()
+                ->with('error', "Seksi bidang ini sudah divalidasi untuk periode {$periodeLabel}. Validasi hanya dapat dilakukan sekali setiap bulan.");
+        }
+
+        $catatan = isset($validated['catatan_validasi']) ? trim($validated['catatan_validasi']) : null;
+        $catatan = $catatan === '' ? null : $catatan;
+        $validatedAt = now();
+
+        $startOfMonth = Carbon::createFromFormat('Y-m', $periodeBulan)->startOfMonth();
+        $endOfMonth = Carbon::createFromFormat('Y-m', $periodeBulan)->endOfMonth();
+
+        DB::transaction(function () use ($idSekbid, $periodeBulan, $validated, $catatan, $user, $validatedAt, $startOfMonth, $endOfMonth): void {
+            $this->simpanValidasiSekbid(
+                $idSekbid,
+                $periodeBulan,
+                $validated['status_validasi'],
+                $catatan,
+                $user,
+                $validatedAt,
+                $startOfMonth,
+                $endOfMonth,
+            );
+        });
+
+        $label = $validated['status_validasi'] === Assesment::VALIDASI_DISETUJUI
+            ? 'disetujui'
+            : 'ditolak';
+
+        return redirect()->back()
+            ->with('success', "Validasi seksi bidang untuk periode {$periodeLabel} berhasil {$label}.");
+    }
+
+    /**
+     * Validasi seluruh seksi bidang yang belum divalidasi pada periode bulan tertentu.
+     */
+    public function validasiSemuaSekbid(ValidateAllSekbidRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        abort_unless($user->canValidatePenilaian(), 403);
+
+        /** @var array{periode_bulan: string, status_validasi: string, catatan_validasi?: ?string} $validated */
+        $validated = $request->validated();
+        $periodeBulan = $validated['periode_bulan'];
+        $periodeLabel = Carbon::createFromFormat('Y-m', $periodeBulan)->translatedFormat('F Y');
+
+        $divisiIds = $this->filter->divisiTersedia($user)->pluck('id');
+        $sudahTervalidasi = ValidasiSekbid::query()
+            ->where('periode_bulan', $periodeBulan)
+            ->whereIn('id_sekbid', $divisiIds)
+            ->pluck('id_sekbid');
+
+        $targetIds = $divisiIds->diff($sudahTervalidasi)->values();
+
+        if ($targetIds->isEmpty()) {
+            return redirect()->back()
+                ->with('error', "Semua seksi bidang sudah divalidasi untuk periode {$periodeLabel}.");
+        }
+
+        $catatan = isset($validated['catatan_validasi']) ? trim($validated['catatan_validasi']) : null;
+        $catatan = $catatan === '' ? null : $catatan;
+        $validatedAt = now();
+        $startOfMonth = Carbon::createFromFormat('Y-m', $periodeBulan)->startOfMonth();
+        $endOfMonth = Carbon::createFromFormat('Y-m', $periodeBulan)->endOfMonth();
+
+        DB::transaction(function () use ($targetIds, $periodeBulan, $validated, $catatan, $user, $validatedAt, $startOfMonth, $endOfMonth): void {
+            foreach ($targetIds as $idSekbid) {
+                $this->simpanValidasiSekbid(
+                    (int) $idSekbid,
+                    $periodeBulan,
+                    $validated['status_validasi'],
+                    $catatan,
+                    $user,
+                    $validatedAt,
+                    $startOfMonth,
+                    $endOfMonth,
+                );
+            }
+        });
+
+        $label = $validated['status_validasi'] === Assesment::VALIDASI_DISETUJUI
+            ? 'disetujui'
+            : 'ditolak';
+
+        return redirect()->back()
+            ->with('success', "{$targetIds->count()} seksi bidang untuk periode {$periodeLabel} berhasil {$label}.");
+    }
+
+    private function simpanValidasiSekbid(
+        int $idSekbid,
+        string $periodeBulan,
+        string $statusValidasi,
+        ?string $catatan,
+        User $user,
+        Carbon $validatedAt,
+        Carbon $startOfMonth,
+        Carbon $endOfMonth,
+    ): void {
+        ValidasiSekbid::create([
+            'id_sekbid' => $idSekbid,
+            'periode_bulan' => $periodeBulan,
+            'status_validasi' => $statusValidasi,
+            'catatan_validasi' => $catatan,
+            'id_users_validator' => $user->id_users,
+            'validated_at' => $validatedAt,
+        ]);
+
+        Assesment::query()
+            ->whereHas('divisionMember', fn (Builder $q) => $q->where('id_sekbid', $idSekbid))
+            ->whereHas('aspect', fn (Builder $q) => $q->whereBetween('tanggal_penilaian', [$startOfMonth, $endOfMonth]))
+            ->update([
+                'status_validasi' => $statusValidasi,
+                'catatan_validasi' => $catatan,
+                'id_users_validator' => $user->id_users,
+                'validated_at' => $validatedAt,
+            ]);
+    }
+
+    /**
      * Export penilaian yang sedang difilter ke CSV (dibuka di Excel).
      */
     public function export(Request $request): StreamedResponse|RedirectResponse
@@ -121,7 +278,7 @@ class PenilaianController extends Controller
                 'ID', 'Tanggal', 'Seksi Bidang', 'Anggota', $this->site->singkatan.' Penilai',
                 'Keaktifan GDS', 'Piket RO', 'Kekompakan', 'Komunikasi',
                 'Kehadiran Rapat', 'Pelaksanaan Progja', 'Inisiatif Bantuan',
-                'Total Poin', 'Nilai', 'Predikat', 'Catatan',
+                'Total Poin', 'Nilai', 'Predikat', 'Status Validasi', 'Validator', 'Catatan',
             ], ';');
 
             foreach ($rows as $row) {
@@ -143,6 +300,8 @@ class PenilaianController extends Controller
                     $aspek?->total_poin,
                     $aspek?->nilai,
                     $aspek ? PenilaiSkor::predikat((float) $aspek->nilai) : null,
+                    $row->validasiLabel(),
+                    $row->validator?->username,
                     $aspek?->catatan_terhadap_anggota,
                 ], ';');
             }

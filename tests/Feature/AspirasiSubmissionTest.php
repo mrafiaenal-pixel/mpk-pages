@@ -115,7 +115,58 @@ class AspirasiSubmissionTest extends TestCase
             'judul_aspirasi' => 'Aspirasi dari Tamu',
             'nama_pengirim' => 'Siswa Tamu',
             'status_aspirasi' => 'menunggu',
+            'jenis_aspirasi' => 'osis',
             'id_users' => null,
+        ]);
+    }
+
+    public function test_aspirasi_sekolah_tersimpan_dengan_jenis_sekolah(): void
+    {
+        KategoriAspirasi::create([
+            'kode_kategori' => 'SARPRAS',
+            'nama_kategori' => 'Sarana & Prasarana',
+        ]);
+
+        $response = $this->post(route('aspirasi.store'), [
+            'nama_pengirim' => 'Dina',
+            'judul_aspirasi' => 'Perbaikan Kipas Angin Kelas',
+            'kode_kategori' => 'SARPRAS',
+            'jenis_aspirasi' => 'sekolah',
+            'deskripsi_aspirasi' => 'Kipas angin di ruang XII RPL 1 mati.',
+        ]);
+
+        $response->assertRedirect()
+            ->assertSessionHas('success', 'Aspirasi Sekolah Anda berhasil dikirim dan langsung diteruskan ke Guru Pembina!');
+
+        $this->assertDatabaseHas('tr_aspirasi', [
+            'judul_aspirasi' => 'Perbaikan Kipas Angin Kelas',
+            'jenis_aspirasi' => 'sekolah',
+            'status_aspirasi' => 'menunggu',
+        ]);
+    }
+
+    public function test_aspirasi_osis_tersimpan_dengan_jenis_osis(): void
+    {
+        KategoriAspirasi::create([
+            'kode_kategori' => 'KEGIATAN',
+            'nama_kategori' => 'Kegiatan Siswa',
+        ]);
+
+        $response = $this->post(route('aspirasi.store'), [
+            'nama_pengirim' => 'Budi',
+            'judul_aspirasi' => 'Usulan Lomba Poster',
+            'kode_kategori' => 'KEGIATAN',
+            'jenis_aspirasi' => 'osis',
+            'deskripsi_aspirasi' => 'Mohon diadakan lomba poster antar kelas.',
+        ]);
+
+        $response->assertRedirect()
+            ->assertSessionHas('success', 'Aspirasi OSIS Anda berhasil dikirim dan akan segera ditinjau oleh Komisi B!');
+
+        $this->assertDatabaseHas('tr_aspirasi', [
+            'judul_aspirasi' => 'Usulan Lomba Poster',
+            'jenis_aspirasi' => 'osis',
+            'status_aspirasi' => 'menunggu',
         ]);
     }
 }

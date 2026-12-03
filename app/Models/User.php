@@ -51,6 +51,7 @@ class User extends Authenticatable
         'komb',
         'anggota',
         'bendahara',
+        'umum',
     ];
 
     /** @var array<string, string> */
@@ -63,6 +64,7 @@ class User extends Authenticatable
         'komb' => 'Komisi B',
         'anggota' => 'Anggota OSIS',
         'bendahara' => 'Bendahara',
+        'umum' => 'Umum',
     ];
 
     /**
@@ -172,6 +174,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Cek apakah user hanya memiliki peran umum (tanpa akses panel dashboard).
+     */
+    public function isUmum(): bool
+    {
+        return ! $this->hasDashboardAccess();
+    }
+
+    /**
+     * Cek apakah user memiliki akses ke panel dashboard.
+     */
+    public function hasDashboardAccess(): bool
+    {
+        return count(array_diff($this->roles(), ['umum'])) > 0;
+    }
+
+    /**
      * Cek apakah user bisa mengelola penilaian.
      */
     public function canManageAssessment(): bool
@@ -228,10 +246,53 @@ class User extends Authenticatable
 
     /**
      * Cek apakah user bisa melihat dan menindaklanjuti aspirasi masuk.
+     * Hanya Komisi B (aspirasi OSIS), Guru (aspirasi sekolah), dan Admin.
      */
     public function canManageAspirasi(): bool
     {
-        return $this->isKomb() || $this->isKetua() || $this->isKomc() || $this->isGuru() || $this->isAdmin();
+        return $this->isKomb() || $this->isGuru() || $this->isAdmin();
+    }
+
+    /**
+     * Daftar jenis aspirasi yang dapat diakses oleh user.
+     *
+     * @return list<string>
+     */
+    public function accessibleAspirasiJenis(): array
+    {
+        if ($this->isAdmin()) {
+            return [Aspiration::JENIS_OSIS, Aspiration::JENIS_SEKOLAH];
+        }
+
+        $jenis = [];
+
+        if ($this->isKomb()) {
+            $jenis[] = Aspiration::JENIS_OSIS;
+        }
+
+        if ($this->isGuru()) {
+            $jenis[] = Aspiration::JENIS_SEKOLAH;
+        }
+
+        return $jenis;
+    }
+
+    /**
+     * Cek apakah user boleh mengelola aspirasi dengan jenis tertentu.
+     */
+    public function canManageAspirasiJenis(?string $jenis): bool
+    {
+        $jenisNormalized = $jenis ?? Aspiration::JENIS_OSIS;
+
+        return in_array($jenisNormalized, $this->accessibleAspirasiJenis(), true);
+    }
+
+    /**
+     * Cek apakah user boleh memvalidasi hasil penilaian kinerja.
+     */
+    public function canValidatePenilaian(): bool
+    {
+        return $this->isGuru() || $this->isAdmin();
     }
 
     /**

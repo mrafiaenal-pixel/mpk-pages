@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title', $site->singkatan.' - Portal Resmi '.$site->namaLengkap)
+@section('title', $site->singkatan . ' - Portal Resmi ' . $site->namaLengkap)
 
 @section('bodyClass', 'landing-page')
 
@@ -66,7 +66,8 @@
                         <div class="p-5 sm:p-6 space-y-5">
                             <div class="flex items-start justify-between gap-4">
                                 <div>
-                                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#85827e]">Status Terkini</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#85827e]">Status
+                                        Terkini</p>
                                     <p class="text-lg font-black text-[#f6f4f2] mt-1">Aspirasi & Program Kerja</p>
                                 </div>
                                 <span class="mk-pill"><span class="mk-pill__dot"></span> Live</span>
@@ -75,25 +76,33 @@
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="p-3 rounded-xl bg-white/5 border border-white/8">
                                     <p class="text-2xl font-black text-[#f6f4f2]">{{ $sekbids->count() }}</p>
-                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Seksi Bidang</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Seksi
+                                        Bidang</p>
                                 </div>
                                 <div class="p-3 rounded-xl bg-white/5 border border-white/8">
                                     <p class="text-2xl font-black text-[#5b8cff]">{{ $totalAspirasi }}</p>
-                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Aspirasi</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Aspirasi
+                                    </p>
                                 </div>
                                 <div class="p-3 rounded-xl bg-white/5 border border-white/8">
                                     <p class="text-2xl font-black text-[#f6f4f2]">{{ $totalProgja }}</p>
-                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Program Kerja</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Program
+                                        Kerja</p>
                                 </div>
                                 <div class="p-3 rounded-xl bg-white/5 border border-white/8">
                                     <p class="text-2xl font-black text-[#5b8cff]">{{ $persentaseProgja }}%</p>
-                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">Terlaksana</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-[#85827e] mt-1">
+                                        Terlaksana</p>
                                 </div>
                             </div>
 
-                            <div class="pt-4 border-t border-white/8 flex items-center justify-between gap-3 text-[10px] font-bold text-[#85827e]">
-                                <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-dot text-[#5b8cff] animate-pulse"></i> Kanal resmi {{ $site->singkatan }}</span>
-                                <a href="#aspirasi" class="mk-link !mt-0">Kirim Aspirasi <i class="fa-solid fa-chevron-right text-[10px]"></i></a>
+                            <div
+                                class="pt-4 border-t border-white/8 flex items-center justify-between gap-3 text-[10px] font-bold text-[#85827e]">
+                                <span class="flex items-center gap-1.5"><i
+                                        class="fa-solid fa-circle-dot text-[#5b8cff] animate-pulse"></i> Kanal resmi
+                                    {{ $site->singkatan }}</span>
+                                <a href="#aspirasi" class="mk-link !mt-0">Kirim Aspirasi <i
+                                        class="fa-solid fa-chevron-right text-[10px]"></i></a>
                             </div>
                         </div>
                     </div>
@@ -151,27 +160,25 @@
                     'fa-globe',
                 ];
             @endphp
-            @if($sekbids->isNotEmpty())
-                <div class="mk-deck-wrap mb-10"
-                     x-data="{
-                         current: 0,
-                         total: {{ $sekbids->count() }},
-                         touchX: 0,
-                         touchY: 0,
-                         go(i) { this.current = ((i % this.total) + this.total) % this.total; },
-                         next() { this.go(this.current + 1); },
-                         prev() { this.go(this.current - 1); },
-                         onMove(e) {
-                             const r = $el.getBoundingClientRect();
-                             const x = ((e.clientX - r.left) / r.width - 0.5) * 2;
-                             const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
-                             $el.style.setProperty('--mx', x.toFixed(3));
-                             $el.style.setProperty('--my', y.toFixed(3));
-                         }
-                     }"
-                     @mousemove="onMove($event)"
-                     @touchstart.passive="touchX = $event.touches[0].clientX; touchY = $event.touches[0].clientY"
-                     @touchend.passive="
+            @if ($sekbids->isNotEmpty())
+                <div class="mk-deck-wrap mb-10" x-data="{
+                    current: 0,
+                    total: {{ $sekbids->count() }},
+                    touchX: 0,
+                    touchY: 0,
+                    go(i) { this.current = ((i % this.total) + this.total) % this.total; },
+                    next() { this.go(this.current + 1); },
+                    prev() { this.go(this.current - 1); },
+                    onMove(e) {
+                        const r = $el.getBoundingClientRect();
+                        const x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+                        const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+                        $el.style.setProperty('--mx', x.toFixed(3));
+                        $el.style.setProperty('--my', y.toFixed(3));
+                    }
+                }" @mousemove="onMove($event)"
+                    @touchstart.passive="touchX = $event.touches[0].clientX; touchY = $event.touches[0].clientY"
+                    @touchend.passive="
                          const dx = $event.changedTouches[0].clientX - touchX;
                          const dy = $event.changedTouches[0].clientY - touchY;
                          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
@@ -191,8 +198,10 @@
                         <div class="mk-deck-brand">
                             <div class="mk-deck-brand-logo">S</div>
                             <div>
-                                <div class="text-xs sm:text-sm font-extrabold text-[#f6f4f2] leading-tight">Seksi Bidang OSIS</div>
-                                <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#85827e]">{{ $site->singkatan }}</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-[#f6f4f2] leading-tight">Seksi Bidang
+                                    OSIS</div>
+                                <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#85827e]">
+                                    {{ $site->singkatan }}</div>
                             </div>
                         </div>
                         <div class="mk-deck-counter">
@@ -203,20 +212,21 @@
                     </div>
 
                     <div class="mk-deck-stage">
-                        @foreach($sekbids as $sekbid)
+                        @foreach ($sekbids as $sekbid)
                             <article class="mk-slide"
-                                     :class="{
-                                         'is-active': current === {{ $loop->index }},
-                                         'is-left': {{ $loop->index }} < current,
-                                         'is-right': {{ $loop->index }} > current
-                                     }"
-                                     :aria-hidden="current !== {{ $loop->index }}">
+                                :class="{
+                                    'is-active': current === {{ $loop->index }},
+                                    'is-left': {{ $loop->index }} < current,
+                                    'is-right': {{ $loop->index }} > current
+                                }"
+                                :aria-hidden="current !== {{ $loop->index }}">
                                 <div class="mk-person">
                                     <div class="mk-photo-area">
                                         <div class="mk-halo"></div>
                                         <div class="mk-ring"></div>
                                         <div class="mk-photo-frame mk-pop-el" style="--d:.05s">
-                                            <i class="fa-solid {{ $sekbidIcons[$loop->index % count($sekbidIcons)] }} text-4xl sm:text-5xl text-white"></i>
+                                            <i
+                                                class="fa-solid {{ $sekbidIcons[$loop->index % count($sekbidIcons)] }} text-4xl sm:text-5xl text-white"></i>
                                         </div>
                                         <span class="mk-spark s1"></span>
                                         <span class="mk-spark s2"></span>
@@ -224,18 +234,25 @@
                                     </div>
 
                                     <div class="mk-info">
-                                        <span class="mk-chip mk-deck-el" style="--d:.16s">Sekbid {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                                        <h3 class="mk-deck-name mk-deck-el" style="--d:.26s">{{ $sekbid->nama_sekbid }}</h3>
-                                        <p class="mk-deck-pos mk-deck-el" style="--d:.34s">{{ $sekbid->members->count() }} Anggota Terdaftar</p>
+                                        <span class="mk-chip mk-deck-el" style="--d:.16s">Sekbid
+                                            {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                        <h3 class="mk-deck-name mk-deck-el" style="--d:.26s">{{ $sekbid->nama_sekbid }}
+                                        </h3>
+                                        <p class="mk-deck-pos mk-deck-el" style="--d:.34s">
+                                            {{ $sekbid->members->count() }} Anggota Terdaftar</p>
                                         <div class="mk-deck-line mk-deck-el" style="--d:.42s"></div>
-                                        <div class="mk-deck-el flex flex-wrap gap-2 justify-center lg:justify-start" style="--d:.5s">
+                                        <div class="mk-deck-el flex flex-wrap gap-2 justify-center lg:justify-start"
+                                            style="--d:.5s">
                                             @forelse($sekbid->members as $member)
-                                                <span class="inline-flex items-center gap-2 rounded-full border border-[#5b8cff]/30 bg-white/10 backdrop-blur-xs px-3 py-1.5 text-xs font-semibold text-[#f6f4f2]">
-                                                    <x-avatar :name="$member->nama_anggota" :foto="$member->foto" size="xs" class="!w-6 !h-6 !text-[9px]" />
+                                                <span
+                                                    class="inline-flex items-center gap-2 rounded-full border border-[#5b8cff]/30 bg-white/10 backdrop-blur-xs px-3 py-1.5 text-xs font-semibold text-[#f6f4f2]">
+                                                    <x-avatar :name="$member->nama_anggota" :foto="$member->foto" size="xs"
+                                                        class="!w-6 !h-6 !text-[9px]" />
                                                     <span>{{ $member->nama_anggota }}</span>
                                                 </span>
                                             @empty
-                                                <p class="mk-deck-motto">Belum ada anggota terdaftar pada seksi bidang ini.</p>
+                                                <p class="mk-deck-motto">Belum ada anggota terdaftar pada seksi bidang ini.
+                                                </p>
                                             @endforelse
                                         </div>
                                     </div>
@@ -244,21 +261,28 @@
                         @endforeach
                     </div>
 
-                    @if($sekbids->count() > 1)
-                        <button type="button" class="mk-deck-nav prev" @click="prev()" aria-label="Seksi Bidang Sebelumnya">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    @if ($sekbids->count() > 1)
+                        <button type="button" class="mk-deck-nav prev" @click="prev()"
+                            aria-label="Seksi Bidang Sebelumnya">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 18l-6-6 6-6" />
+                            </svg>
                         </button>
-                        <button type="button" class="mk-deck-nav next" @click="next()" aria-label="Seksi Bidang Berikutnya">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                        <button type="button" class="mk-deck-nav next" @click="next()"
+                            aria-label="Seksi Bidang Berikutnya">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 18l6-6-6-6" />
+                            </svg>
                         </button>
 
                         <nav class="mk-deck-dots" aria-label="Navigasi Seksi Bidang">
-                            @for($p = 0; $p < $sekbids->count(); $p++)
-                                <button type="button"
-                                        class="mk-deck-dot"
-                                        :class="{ 'is-active': current === {{ $p }} }"
-                                        @click="go({{ $p }})"
-                                        aria-label="Ke Sekbid {{ $p + 1 }}"></button>
+                            @for ($p = 0; $p < $sekbids->count(); $p++)
+                                <button type="button" class="mk-deck-dot"
+                                    :class="{ 'is-active': current === {{ $p }} }"
+                                    @click="go({{ $p }})"
+                                    aria-label="Ke Sekbid {{ $p + 1 }}"></button>
                             @endfor
                         </nav>
                     @endif
@@ -272,7 +296,8 @@
                     <div class="mk-banner__icon"><i class="fa-solid fa-clipboard-check"></i></div>
                     <h3 class="mk-banner__title">Pengawasan Terstruktur & Berkelanjutan</h3>
                     <p class="mk-banner__text">
-                        {{ $site->singkatan }} secara rutin melakukan monitoring terhadap kehadiran piket Ruang OSIS (RO), ketertiban
+                        {{ $site->singkatan }} secara rutin melakukan monitoring terhadap kehadiran piket Ruang OSIS (RO),
+                        ketertiban
                         petugas GDS, dan kesesuaian eksekusi proposal program kerja dengan realisasi di lapangan.
                     </p>
                     <div class="mk-banner__chips">
@@ -324,14 +349,16 @@
                     <h2 class="mk-heading mk-reveal" data-delay="1">Laporan & Publikasi<br><span
                             class="mk-outline">Penilaian Sekbid</span></h2>
                     <p class="mk-text mt-4 mk-reveal" data-delay="2">
-                        Publikasi hasil pemantauan program kerja dan evaluasi kualitas pelaksanaan kegiatan oleh {{ $site->singkatan }}.
+                        Publikasi hasil pemantauan program kerja dan evaluasi kualitas pelaksanaan kegiatan oleh
+                        {{ $site->singkatan }}.
                     </p>
                 </div>
 
                 <div class="mk-tabs mk-reveal" data-delay="2">
                     @foreach (['semua' => 'Semua', 'terlaksana' => 'Terlaksana', 'berjalan' => 'Berjalan', 'rencana' => 'Rencana', 'batal' => 'Batal'] as $nilai => $label)
                         <button type="button" @click="activeFilter = '{{ $nilai }}'"
-                            :class="activeFilter === '{{ $nilai }}' ? 'is-active' : ''" class="mk-tab">{{ $label }}</button>
+                            :class="activeFilter === '{{ $nilai }}' ? 'is-active' : ''"
+                            class="mk-tab">{{ $label }}</button>
                     @endforeach
                 </div>
             </div>
@@ -346,12 +373,12 @@
                         class="mk-card mk-progja mk-reveal">
                         <div class="flex items-center justify-between gap-3">
                             <span class="mk-status mk-status--todo">Program Kerja</span>
-                            @if($grupProgja === 'terlaksana')
+                            @if ($grupProgja === 'terlaksana')
                                 <span class="mk-status mk-status--done"><i
                                         class="fa-solid fa-circle-check text-[9px]"></i> {{ $labelProgja }}</span>
                             @elseif($grupProgja === 'berjalan')
-                                <span class="mk-status mk-status--run"><i
-                                        class="fa-solid fa-spinner text-[9px]"></i> {{ $labelProgja }}</span>
+                                <span class="mk-status mk-status--run"><i class="fa-solid fa-spinner text-[9px]"></i>
+                                    {{ $labelProgja }}</span>
                             @elseif($grupProgja === 'batal')
                                 <span class="mk-status mk-status--late">Batal</span>
                             @else
@@ -373,35 +400,38 @@
             </div>
 
             {{-- Pagination --}}
-            @if($progjas->hasPages())
+            @if ($progjas->hasPages())
                 <div class="mt-10 flex items-center justify-center gap-2">
-                    @if($progjas->onFirstPage())
-                        <span class="px-3 py-2 rounded-xl border border-white/10 text-[#85827e] text-xs font-bold opacity-40 cursor-not-allowed">
+                    @if ($progjas->onFirstPage())
+                        <span
+                            class="px-3 py-2 rounded-xl border border-white/10 text-[#85827e] text-xs font-bold opacity-40 cursor-not-allowed">
                             <i class="fa-solid fa-chevron-left"></i>
                         </span>
                     @else
                         <a href="{{ $progjas->previousPageUrl() }}#progja"
-                           class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors">
+                            class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors">
                             <i class="fa-solid fa-chevron-left"></i>
                         </a>
                     @endif
 
-                    @foreach($progjas->getUrlRange(1, $progjas->lastPage()) as $page => $url)
-                        @if($page === $progjas->currentPage())
-                            <span class="px-3 py-2 rounded-xl bg-[#5b8cff] text-white text-xs font-black">{{ $page }}</span>
+                    @foreach ($progjas->getUrlRange(1, $progjas->lastPage()) as $page => $url)
+                        @if ($page === $progjas->currentPage())
+                            <span
+                                class="px-3 py-2 rounded-xl bg-[#5b8cff] text-white text-xs font-black">{{ $page }}</span>
                         @else
                             <a href="{{ $url }}#progja"
-                               class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors">{{ $page }}</a>
+                                class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors">{{ $page }}</a>
                         @endif
                     @endforeach
 
-                    @if($progjas->hasMorePages())
+                    @if ($progjas->hasMorePages())
                         <a href="{{ $progjas->nextPageUrl() }}#progja"
-                           class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors">
+                            class="px-3 py-2 rounded-xl border border-white/10 text-[#d6d4d1] text-xs font-bold hover:border-[#5b8cff]/50 hover:text-[#5b8cff] transition-colors">
                             <i class="fa-solid fa-chevron-right"></i>
                         </a>
                     @else
-                        <span class="px-3 py-2 rounded-xl border border-white/10 text-[#85827e] text-xs font-bold opacity-40 cursor-not-allowed">
+                        <span
+                            class="px-3 py-2 rounded-xl border border-white/10 text-[#85827e] text-xs font-bold opacity-40 cursor-not-allowed">
                             <i class="fa-solid fa-chevron-right"></i>
                         </span>
                     @endif
@@ -445,6 +475,7 @@
                             <div class="space-y-2">
                                 <label for="nama_pengirim" class="mk-label">Nama / Kelas</label>
                                 <input type="text" id="nama_pengirim" name="nama_pengirim" :disabled="isAnonim"
+                                    value="{{ old('nama_pengirim', auth()->check() ? (auth()->user()->nama_lengkap ?: auth()->user()->username) : '') }}"
                                     :placeholder="isAnonim ? 'Identitas disembunyikan' : 'Contoh: Ahmad (XI PPLG 2)'"
                                     class="mk-input disabled:opacity-40">
                                 @error('nama_pengirim')
@@ -471,6 +502,22 @@
                                     <p class="mk-error">{{ $message }}</p>
                                 @enderror
                             </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="jenis_aspirasi" class="mk-label">Tujuan Aspirasi <span
+                                    class="text-[#5b8cff]">*</span></label>
+                            <select id="jenis_aspirasi" name="jenis_aspirasi" required class="mk-input">
+                                <option value="osis" @selected(old('jenis_aspirasi', 'osis') === 'osis')>
+                                    Aspirasi OSIS
+                                </option>
+                                <option value="sekolah" @selected(old('jenis_aspirasi') === 'sekolah')>
+                                    Aspirasi Sekolah
+                                </option>
+                            </select>
+                            @error('jenis_aspirasi')
+                                <p class="mk-error">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <label class="mk-check">
@@ -519,11 +566,14 @@
                             solusi?</p>
                         <ol class="mk-steps">
                             <li><span>1</span>
-                                <div><b>Aspirasi Diterima & Verifikasi</b><small>{{ $site->singkatan }} mengkaji urgensi dan relevansi aspirasi
+                                <div><b>Aspirasi Diterima & Verifikasi</b><small>{{ $site->singkatan }} mengkaji urgensi
+                                        dan relevansi aspirasi
                                         yang masuk.</small></div>
                             </li>
                             <li><span>2</span>
-                                <div><b>Musyawarah & Advokasi</b><small>{{ $site->komisi->firstWhere('kode', 'A')['nama'] ?? 'Komisi A' }} menyampaikan dalam rapat komisi bersama
+                                <div><b>Musyawarah &
+                                        Advokasi</b><small>{{ $site->komisi->firstWhere('kode', 'A')['nama'] ?? 'Komisi A' }}
+                                        menyampaikan dalam rapat komisi bersama
                                         OSIS atau Pembina.</small></div>
                             </li>
                             <li><span>3</span>
@@ -609,27 +659,25 @@
                 </div>
             </div>
 
-            @if($site->pengurus->isNotEmpty())
-                <div id="struktur" class="mk-deck-wrap mt-6"
-                     x-data="{
-                         current: 0,
-                         total: {{ $site->pengurus->count() }},
-                         touchX: 0,
-                         touchY: 0,
-                         go(i) { this.current = ((i % this.total) + this.total) % this.total; },
-                         next() { this.go(this.current + 1); },
-                         prev() { this.go(this.current - 1); },
-                         onMove(e) {
-                             const r = $el.getBoundingClientRect();
-                             const x = ((e.clientX - r.left) / r.width - 0.5) * 2;
-                             const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
-                             $el.style.setProperty('--mx', x.toFixed(3));
-                             $el.style.setProperty('--my', y.toFixed(3));
-                         }
-                     }"
-                     @mousemove="onMove($event)"
-                     @touchstart.passive="touchX = $event.touches[0].clientX; touchY = $event.touches[0].clientY"
-                     @touchend.passive="
+            @if ($site->pengurus->isNotEmpty())
+                <div id="struktur" class="mk-deck-wrap mt-6" x-data="{
+                    current: 0,
+                    total: {{ $site->pengurus->count() }},
+                    touchX: 0,
+                    touchY: 0,
+                    go(i) { this.current = ((i % this.total) + this.total) % this.total; },
+                    next() { this.go(this.current + 1); },
+                    prev() { this.go(this.current - 1); },
+                    onMove(e) {
+                        const r = $el.getBoundingClientRect();
+                        const x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+                        const y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+                        $el.style.setProperty('--mx', x.toFixed(3));
+                        $el.style.setProperty('--my', y.toFixed(3));
+                    }
+                }" @mousemove="onMove($event)"
+                    @touchstart.passive="touchX = $event.touches[0].clientX; touchY = $event.touches[0].clientY"
+                    @touchend.passive="
                          const dx = $event.changedTouches[0].clientX - touchX;
                          const dy = $event.changedTouches[0].clientY - touchY;
                          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
@@ -649,44 +697,52 @@
                         <div class="mk-deck-brand">
                             <div class="mk-deck-brand-logo">{{ strtoupper(substr($site->singkatan ?: 'M', 0, 1)) }}</div>
                             <div>
-                                <div class="text-xs sm:text-sm font-extrabold text-[#f6f4f2] leading-tight">Kepengurusan {{ $site->singkatan }}</div>
-                                <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#85827e]">{{ $site->namaLengkap }}</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-[#f6f4f2] leading-tight">Kepengurusan
+                                    {{ $site->singkatan }}</div>
+                                <div class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#85827e]">
+                                    {{ $site->namaLengkap }}</div>
                             </div>
                         </div>
                         <div class="mk-deck-counter">
                             <span class="cur" x-text="String(current + 1).padStart(2, '0')">01</span>
                             <i>/</i>
-                            <span class="tot">{{ str_pad((string) $site->pengurus->count(), 2, '0', STR_PAD_LEFT) }}</span>
+                            <span
+                                class="tot">{{ str_pad((string) $site->pengurus->count(), 2, '0', STR_PAD_LEFT) }}</span>
                         </div>
                     </div>
 
                     <div class="mk-deck-stage">
                         @foreach ($site->pengurus as $leader)
                             <article class="mk-slide"
-                                     :class="{
-                                         'is-active': current === {{ $loop->index }},
-                                         'is-left': {{ $loop->index }} < current,
-                                         'is-right': {{ $loop->index }} > current
-                                     }"
-                                     :aria-hidden="current !== {{ $loop->index }}">
+                                :class="{
+                                    'is-active': current === {{ $loop->index }},
+                                    'is-left': {{ $loop->index }} < current,
+                                    'is-right': {{ $loop->index }} > current
+                                }"
+                                :aria-hidden="current !== {{ $loop->index }}">
                                 <div class="mk-person">
                                     <div class="mk-photo-area">
                                         <div class="mk-halo"></div>
                                         <div class="mk-ring"></div>
-                                        @if(filled($leader->foto))
+                                        @if (filled($leader->foto))
                                             <div class="mk-photo-frame mk-pop-el" style="--d:.05s">
-                                                <img src="{{ Storage::url($leader->foto) }}" alt="Foto {{ $leader->nama_pengurus }}" draggable="false">
+                                                <img src="{{ Storage::url($leader->foto) }}"
+                                                    alt="Foto {{ $leader->nama_pengurus }}" draggable="false">
                                             </div>
                                         @else
-                                            <svg class="mk-photo-cutout mk-pop-el" style="--d:.05s" viewBox="0 0 420 560" aria-label="Foto {{ $leader->nama_pengurus }}">
+                                            <svg class="mk-photo-cutout mk-pop-el" style="--d:.05s" viewBox="0 0 420 560"
+                                                aria-label="Foto {{ $leader->nama_pengurus }}">
                                                 <defs>
-                                                    <linearGradient id="sil-{{ $loop->index }}" x1="0" y1="0" x2="0.35" y2="1">
-                                                        <stop offset="0" stop-color="#e3f1ff"/>
-                                                        <stop offset="1" stop-color="#1f6fd6"/>
+                                                    <linearGradient id="sil-{{ $loop->index }}" x1="0"
+                                                        y1="0" x2="0.35" y2="1">
+                                                        <stop offset="0" stop-color="#e3f1ff" />
+                                                        <stop offset="1" stop-color="#1f6fd6" />
                                                     </linearGradient>
                                                 </defs>
-                                                <circle cx="210" cy="178" r="102" fill="url(#sil-{{ $loop->index }})"/>
-                                                <path d="M28 560c0-142 82-212 182-212s182 70 182 212z" fill="url(#sil-{{ $loop->index }})"/>
+                                                <circle cx="210" cy="178" r="102"
+                                                    fill="url(#sil-{{ $loop->index }})" />
+                                                <path d="M28 560c0-142 82-212 182-212s182 70 182 212z"
+                                                    fill="url(#sil-{{ $loop->index }})" />
                                             </svg>
                                         @endif
                                         <span class="mk-spark s1"></span>
@@ -695,12 +751,16 @@
                                     </div>
 
                                     <div class="mk-info">
-                                        <span class="mk-chip mk-deck-el" style="--d:.16s">{{ $leader->komisi_pengurus ?: 'Pengurus Inti' }}</span>
-                                        <h3 class="mk-deck-name mk-deck-el" style="--d:.26s">{{ $leader->nama_pengurus }}</h3>
-                                        <p class="mk-deck-pos mk-deck-el" style="--d:.34s">{{ $leader->jabatan_pengurus }}</p>
+                                        <span class="mk-chip mk-deck-el"
+                                            style="--d:.16s">{{ $leader->komisi_pengurus ?: 'Pengurus Inti' }}</span>
+                                        <h3 class="mk-deck-name mk-deck-el" style="--d:.26s">{{ $leader->nama_pengurus }}
+                                        </h3>
+                                        <p class="mk-deck-pos mk-deck-el" style="--d:.34s">
+                                            {{ $leader->jabatan_pengurus }}</p>
                                         <div class="mk-deck-line mk-deck-el" style="--d:.42s"></div>
                                         <p class="mk-deck-motto mk-deck-el" style="--d:.5s">
-                                            Mengemban amanah sebagai {{ $leader->jabatan_pengurus }} di {{ $site->namaLengkap }} dengan integritas dan dedikasi penuh.
+                                            Mengemban amanah sebagai {{ $leader->jabatan_pengurus }} di
+                                            {{ $site->namaLengkap }} dengan integritas dan dedikasi penuh.
                                         </p>
                                     </div>
                                 </div>
@@ -708,21 +768,28 @@
                         @endforeach
                     </div>
 
-                    @if($site->pengurus->count() > 1)
-                        <button type="button" class="mk-deck-nav prev" @click="prev()" aria-label="Pengurus Sebelumnya">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    @if ($site->pengurus->count() > 1)
+                        <button type="button" class="mk-deck-nav prev" @click="prev()"
+                            aria-label="Pengurus Sebelumnya">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 18l-6-6 6-6" />
+                            </svg>
                         </button>
-                        <button type="button" class="mk-deck-nav next" @click="next()" aria-label="Pengurus Berikutnya">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                        <button type="button" class="mk-deck-nav next" @click="next()"
+                            aria-label="Pengurus Berikutnya">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 18l6-6-6-6" />
+                            </svg>
                         </button>
 
                         <nav class="mk-deck-dots" aria-label="Navigasi Pengurus">
-                            @for($p = 0; $p < $site->pengurus->count(); $p++)
-                                <button type="button"
-                                        class="mk-deck-dot"
-                                        :class="{ 'is-active': current === {{ $p }} }"
-                                        @click="go({{ $p }})"
-                                        aria-label="Ke Pengurus {{ $p + 1 }}"></button>
+                            @for ($p = 0; $p < $site->pengurus->count(); $p++)
+                                <button type="button" class="mk-deck-dot"
+                                    :class="{ 'is-active': current === {{ $p }} }"
+                                    @click="go({{ $p }})"
+                                    aria-label="Ke Pengurus {{ $p + 1 }}"></button>
                             @endfor
                         </nav>
                     @endif
@@ -750,7 +817,8 @@
         <div class="mk-container">
             <div class="text-center max-w-3xl mx-auto mb-14">
                 <div class="mk-eyebrow justify-center mk-reveal"><span>05</span> / Dokumentasi</div>
-                <h2 class="mk-heading mk-reveal" data-delay="1">Dokumentasi<br><span class="mk-outline">& Kegiatan Sekolah</span></h2>
+                <h2 class="mk-heading mk-reveal" data-delay="1">Dokumentasi<br><span class="mk-outline">& Kegiatan
+                        Sekolah</span></h2>
                 <p class="mk-text mx-auto mt-4 mk-reveal" data-delay="2">
                     Momen dan kegiatan organisasi yang terdokumentasi untuk seluruh warga sekolah.
                 </p>
@@ -759,10 +827,10 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 @forelse ($fotoDokumentasi as $foto)
                     <a href="{{ Storage::url($foto->foto) }}" target="_blank"
-                       class="mk-card mk-reveal overflow-hidden block" title="Lihat foto penuh">
+                        class="mk-card mk-reveal overflow-hidden block" title="Lihat foto penuh">
                         <div class="aspect-video overflow-hidden bg-black/20">
-                            <img src="{{ Storage::url($foto->foto) }}" alt="{{ $foto->judul }}"
-                                 loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                            <img src="{{ Storage::url($foto->foto) }}" alt="{{ $foto->judul }}" loading="lazy"
+                                class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
                         </div>
                         <div class="p-4">
                             <h3 class="mk-card__title">{{ $foto->judul }}</h3>
@@ -771,6 +839,73 @@
                     </a>
                 @empty
                     <div class="col-span-full mk-empty">Foto dokumentasi belum tersedia.</div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TOP 3 TERAJIN GDS MINGGUAN ==================== -->
+    <section id="top-gds" class="mk-section mk-section--soft">
+        <div class="mk-container">
+            <div class="mb-12">
+                <div class="mk-eyebrow mk-reveal"><span>06</span> / Apresiasi Mingguan</div>
+                <h2 class="mk-heading mk-reveal" data-delay="1">Top 3 Orang<br><span class="mk-outline">Terajin
+                        GDS</span></h2>
+                <p class="mk-text mt-4 mk-reveal" data-delay="2">
+                    Peringkat keaktifan GDS minggu ini ({{ $topGds['periodeMulai']->translatedFormat('d M') }} –
+                    {{ $topGds['periodeSelesai']->translatedFormat('d M Y') }})
+                    berdasarkan penilaian yang telah diverifikasi oleh Guru Pembina. Diperbarui otomatis setiap minggu.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                @forelse ($topGds['items'] as $gds)
+                    @php
+                        $rankBadge = match ($gds['rank']) {
+                            1 => 'bg-amber-500/15 text-amber-300 border-amber-400/40',
+                            2 => 'bg-slate-400/15 text-slate-200 border-slate-300/40',
+                            default => 'bg-orange-500/15 text-orange-300 border-orange-400/40',
+                        };
+                    @endphp
+                    <article class="mk-card mk-reveal p-6 flex flex-col justify-between space-y-5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black border {{ $rankBadge }}">
+                                <i class="fa-solid fa-trophy text-[10px]"></i> Peringkat #{{ $gds['rank'] }}
+                            </span>
+                            <span class="text-[11px] font-bold text-emerald-400 inline-flex items-center gap-1">
+                                <i class="fa-solid fa-circle-check"></i> Verifikasi Guru
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <x-avatar :name="$gds['nama_anggota']" :foto="$gds['foto']" size="md" />
+                            <div class="min-w-0">
+                                <h3 class="mk-card__title truncate">{{ $gds['nama_anggota'] }}</h3>
+                                <p class="text-xs text-[#85827e] truncate">{{ $gds['nama_sekbid'] }}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 pt-4 border-t border-white/10 text-center">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-[#85827e] font-bold">Poin GDS</p>
+                                <p class="text-lg font-black text-[#5b8cff] mt-0.5">{{ $gds['total_poin'] }}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-[#85827e] font-bold">Hadir</p>
+                                <p class="text-lg font-black text-emerald-400 mt-0.5">{{ $gds['jumlah_hadir'] }}x</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-[#85827e] font-bold">Rata-rata</p>
+                                <p class="text-lg font-black text-[#f6f4f2] mt-0.5">
+                                    {{ number_format($gds['rata_poin'], 1) }}</p>
+                            </div>
+                        </div>
+                    </article>
+                @empty
+                    <div class="md:col-span-3 mk-empty">
+                        Belum ada data keaktifan GDS yang diverifikasi oleh Guru pada minggu ini.
+                    </div>
                 @endforelse
             </div>
         </div>
@@ -2650,8 +2785,15 @@
         }
 
         @keyframes mkBreathe {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.035); }
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.035);
+            }
         }
 
         .mk-halo::after {
@@ -2666,8 +2808,13 @@
         }
 
         @keyframes mkShine {
-            0% { background-position: 150% 150%; }
-            100% { background-position: -50% -50%; }
+            0% {
+                background-position: 150% 150%;
+            }
+
+            100% {
+                background-position: -50% -50%;
+            }
         }
 
         .mk-ring {
@@ -2679,7 +2826,9 @@
         }
 
         @keyframes mkSpin {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         .mk-photo-frame {
@@ -2731,8 +2880,19 @@
             background: radial-gradient(circle at 30% 30%, #a9d6ff, #4a9bf5 70%);
         }
 
-        .mk-deck-blobs .b1 { width: 260px; height: 260px; left: -60px; top: -60px; }
-        .mk-deck-blobs .b2 { width: 220px; height: 220px; right: -50px; bottom: -50px; }
+        .mk-deck-blobs .b1 {
+            width: 260px;
+            height: 260px;
+            left: -60px;
+            top: -60px;
+        }
+
+        .mk-deck-blobs .b2 {
+            width: 220px;
+            height: 220px;
+            right: -50px;
+            bottom: -50px;
+        }
 
         .mk-spark {
             position: absolute;
@@ -2742,13 +2902,40 @@
             box-shadow: 0 0 18px rgba(88, 166, 255, 0.9);
         }
 
-        .mk-spark.s1 { width: 13px; height: 13px; top: 6%; right: 10%; animation: mkFloaty 4.2s ease-in-out infinite; }
-        .mk-spark.s2 { width: 9px; height: 9px; bottom: 18%; left: 4%; animation: mkFloaty 5.6s ease-in-out infinite reverse; }
-        .mk-spark.s3 { width: 7px; height: 7px; top: 30%; left: 0%; animation: mkFloaty 6.8s ease-in-out infinite; }
+        .mk-spark.s1 {
+            width: 13px;
+            height: 13px;
+            top: 6%;
+            right: 10%;
+            animation: mkFloaty 4.2s ease-in-out infinite;
+        }
+
+        .mk-spark.s2 {
+            width: 9px;
+            height: 9px;
+            bottom: 18%;
+            left: 4%;
+            animation: mkFloaty 5.6s ease-in-out infinite reverse;
+        }
+
+        .mk-spark.s3 {
+            width: 7px;
+            height: 7px;
+            top: 30%;
+            left: 0%;
+            animation: mkFloaty 6.8s ease-in-out infinite;
+        }
 
         @keyframes mkFloaty {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-12px); }
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
         }
 
         .mk-info {
@@ -2883,8 +3070,13 @@
             transform: translateY(-50%) scale(0.95);
         }
 
-        .mk-deck-nav.prev { left: 16px; }
-        .mk-deck-nav.next { right: 16px; }
+        .mk-deck-nav.prev {
+            left: 16px;
+        }
+
+        .mk-deck-nav.next {
+            right: 16px;
+        }
 
         .mk-deck-dots {
             position: absolute;
@@ -2930,11 +3122,26 @@
                 width: 42px;
                 height: 42px;
             }
-            .mk-deck-nav:hover { transform: scale(1.08); }
-            .mk-deck-nav:active { transform: scale(0.94); }
-            .mk-deck-nav.prev { left: 16px; }
-            .mk-deck-nav.next { right: 16px; }
-            .mk-deck-dots { bottom: 28px; }
+
+            .mk-deck-nav:hover {
+                transform: scale(1.08);
+            }
+
+            .mk-deck-nav:active {
+                transform: scale(0.94);
+            }
+
+            .mk-deck-nav.prev {
+                left: 16px;
+            }
+
+            .mk-deck-nav.next {
+                right: 16px;
+            }
+
+            .mk-deck-dots {
+                bottom: 28px;
+            }
         }
 
         /* Light Mode overrides for Deck Slider */

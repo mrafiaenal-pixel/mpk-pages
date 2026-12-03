@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateAspirasiRequest;
 use App\Models\Aspiration;
 use App\Models\KategoriAspirasi;
+use App\Models\User;
 use App\Services\SiteSettings;
 use Barryvdh\DomPDF\PDF as Pdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,12 +21,14 @@ class AspirationManagementController extends Controller
      */
     public function index(Request $request)
     {
+        $user = $request->user();
         $query = $this->buildQuery($request);
 
         return view('admin.aspirasi', [
             'aspirasis' => $query->clone()->paginate(10)->withQueryString(),
             'kategoriList' => KategoriAspirasi::orderBy('nama_kategori')->get(),
-            'statistik' => $this->ringkasan(),
+            'statistik' => $this->ringkasan($user),
+            'accessibleJenis' => $user->accessibleAspirasiJenis(),
         ]);
     }
 
@@ -34,6 +37,8 @@ class AspirationManagementController extends Controller
      */
     public function update(UpdateAspirasiRequest $request, Aspiration $aspirasi)
     {
+        abort_unless($request->user()->canManageAspirasiJenis($aspirasi->jenis_aspirasi), 403);
+
         /** @var array<string, mixed> $data */
         $data = $request->safe()->only(['status_aspirasi', 'tanggapan_mpk', 'catatan_internal']);
 
@@ -64,7 +69,7 @@ class AspirationManagementController extends Controller
             fwrite($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, [
-                'ID', 'Tanggal Masuk', 'Pengirim', 'Judul', 'Deskripsi', 'Kategori',
+                'ID', 'Tanggal Masuk', 'Jenis', 'Pengirim', 'Judul', 'Deskripsi', 'Kategori',
                 'Status', 'Tanggapan '.$this->site->singkatan, 'Catatan Internal', 'Ditangani Oleh',
             ], ';');
 
@@ -72,6 +77,7 @@ class AspirationManagementController extends Controller
                 fputcsv($handle, [
                     $row->id_aspirasi,
                     $row->created_at?->format('Y-m-d H:i'),
+                    $row->jenisLabel(),
                     $row->nama_pengirim,
                     $row->judul_aspirasi,
                     $row->deskripsi_aspirasi,
@@ -99,6 +105,7 @@ class AspirationManagementController extends Controller
                 'aspirasis' => $rows,
                 'filterAktif' => array_filter([
                     'q' => $request->input('q'),
+                    'jenis' => $request->input('jenis'),
                     'status' => $request->input('status'),
                     'kategori' => $request->input('kategori'),
                     'dari' => $request->input('dari'),
@@ -117,8 +124,10 @@ class AspirationManagementController extends Controller
     private function buildQuery(Request $request): Builder
     {
         return Aspiration::query()
+            ->visibleTo($request->user())
             ->with(['category', 'penangan'])
             ->latest('id_aspirasi')
+            ->when($request->filled('jenis'), fn (Builder $q) => $q->where('jenis_aspirasi', $request->input('jenis')))
             ->when($request->filled('status'), fn (Builder $q) => $q->where('status_aspirasi', $request->input('status')))
             ->when($request->filled('kategori'), fn (Builder $q) => $q->where('kode_kategori', $request->input('kategori')))
             ->when($request->filled('dari'), fn (Builder $q) => $q->whereDate('created_at', '>=', $request->input('dari')))
@@ -134,17 +143,18 @@ class AspirationManagementController extends Controller
     /**
      * @return array<string, int>
      */
-    private function ringkasan(): array
+    private function ringkasan(User $user): array
     {
-        $hitung = fn (string $status): int => Aspiration::where('status_aspirasi', $status)->count();
+        $base = fn (): Builder => Aspiration::query()->visibleTo($user);
+        $hitung = fn (string $status): int => $base()->where('status_aspirasi', $status)->count();
 
         return [
-            'total' => Aspiration::count(),
+            'total' => $base()->count(),
             'menunggu' => $hitung('menunggu'),
             'proses' => $hitung('proses'),
             'selesai' => $hitung('selesai'),
             'ditolak' => $hitung('ditolak'),
-            'belum_ditangani' => Aspiration::whereRaw("TRIM(COALESCE(tanggapan_mpk, '')) = ''")->count(),
+            'belum_ditangani' => $base()->whereRaw("TRIM(COALESCE(tanggapan_mpk, '')) = ''")->count(),
         ];
     }
 }

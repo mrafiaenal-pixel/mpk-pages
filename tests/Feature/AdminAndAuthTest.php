@@ -91,7 +91,7 @@ class AdminAndAuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_register_creates_anggota_and_logs_in(): void
+    public function test_register_creates_umum_and_logs_in(): void
     {
         $this->post(route('register'), [
             'username' => 'siswa_baru',
@@ -99,14 +99,43 @@ class AdminAndAuthTest extends TestCase
             'password' => 'password',
             'password_confirmation' => 'password',
             'terms' => 'on',
-        ])->assertRedirect(route('admin.dashboard'));
+        ])->assertRedirect(route('home'));
 
         $this->assertDatabaseHas('users', [
             'username' => 'siswa_baru',
             'email' => 'siswa.baru@example.com',
-            'role' => 'anggota',
+            'role' => 'umum',
         ]);
         $this->assertAuthenticated();
+    }
+
+    public function test_umum_user_login_redirects_to_home_and_cannot_access_dashboard(): void
+    {
+        $user = User::create([
+            'username' => 'warga_umum',
+            'email' => 'umum@example.com',
+            'password' => Hash::make('password'),
+            'role' => 'umum',
+        ]);
+
+        $this->post(route('login'), [
+            'login' => 'warga_umum',
+            'password' => 'password',
+        ])->assertRedirect(route('home'));
+
+        $this->actingAs($user)
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('home'));
+
+        $this->actingAs($user)
+            ->get(route('admin.profile.index'))
+            ->assertRedirect(route('home'));
+
+        $this->actingAs($user)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('Panel Admin')
+            ->assertSee('Keluar');
     }
 
     public function test_logout_menghapus_sesi(): void
@@ -217,10 +246,10 @@ class AdminAndAuthTest extends TestCase
     public function test_ketua_can_update_aspirasi_status_and_tanggapan(): void
     {
         $user = User::create([
-            'username' => 'admin_aspirasi',
-            'email' => 'admin_asp@osis.id',
+            'username' => 'komb_aspirasi',
+            'email' => 'komb_asp@osis.id',
             'password' => Hash::make('password'),
-            'role' => 'ketua',
+            'role' => 'komb',
         ]);
 
         $aspirasi = Aspiration::create([

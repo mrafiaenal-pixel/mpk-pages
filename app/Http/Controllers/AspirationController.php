@@ -11,43 +11,60 @@ class AspirationController extends Controller
 {
     public function __construct(private readonly SiteSettings $site) {}
 
+    /**
+     * Display a listing of the resource.
+     */
     public function index()
     {
         return view('welcome');
     }
 
+    /**
+     * Store a newly created resource in storage.
+     */
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        // validasi input sebelum data disimpan ke model Aspiration
+        $validateData = $request->validate([
             'nama_pengirim' => 'nullable|string|max:100',
             'is_anonim' => 'nullable|boolean',
             'judul_aspirasi' => 'required|string|max:200',
             'kode_kategori' => 'required|string|max:50',
+            'jenis_aspirasi' => 'nullable|in:osis,sekolah',
             'deskripsi_aspirasi' => 'required|string|max:2000',
         ]);
 
         // Handle anonim checkbox
+        $user = auth()->user();
+        $defaultNama = $user ? ($user->nama_lengkap ?: $user->username) : 'Siswa';
         $namaPengirim = $request->boolean('is_anonim')
             ? 'Anonim'
-            : (($validated['nama_pengirim'] ?? null) ?: 'Siswa');
+            : (($validateData['nama_pengirim'] ?? null) ?: $defaultNama);
+
+        $jenisAspirasi = $validateData['jenis_aspirasi'] ?? Aspiration::JENIS_OSIS;
 
         // Ensure category exists or create fallback if needed
-        if (! KategoriAspirasi::where('kode_kategori', $validated['kode_kategori'])->exists()) {
+        if (! KategoriAspirasi::where('kode_kategori', $validateData['kode_kategori'])->exists()) {
             KategoriAspirasi::firstOrCreate(
-                ['kode_kategori' => $validated['kode_kategori']],
-                ['nama_kategori' => ucwords(str_replace('_', ' ', $validated['kode_kategori']))]
+                ['kode_kategori' => $validateData['kode_kategori']],
+                ['nama_kategori' => ucwords(str_replace('_', ' ', $validateData['kode_kategori']))]
             );
         }
 
         Aspiration::create([
             'nama_pengirim' => $namaPengirim,
-            'judul_aspirasi' => $validated['judul_aspirasi'],
-            'deskripsi_aspirasi' => $validated['deskripsi_aspirasi'],
+            'judul_aspirasi' => $validateData['judul_aspirasi'],
+            'deskripsi_aspirasi' => $validateData['deskripsi_aspirasi'],
             'status_aspirasi' => 'menunggu',
             'id_users' => auth()->id() ?? null,
-            'kode_kategori' => $validated['kode_kategori'],
+            'kode_kategori' => $validateData['kode_kategori'],
+            'jenis_aspirasi' => $jenisAspirasi,
         ]);
 
-        return redirect()->back()->with('success', 'Aspirasi Anda berhasil dikirim dan akan segera ditinjau oleh '.$this->site->singkatan.'!');
+        $tujuanPesan = $jenisAspirasi === Aspiration::JENIS_SEKOLAH
+            ? 'Aspirasi Sekolah Anda berhasil dikirim dan langsung diteruskan ke Guru Pembina!'
+            : 'Aspirasi OSIS Anda berhasil dikirim dan akan segera ditinjau oleh Komisi B!';
+
+        return redirect()->back()->with('success', $tujuanPesan);
     }
 }

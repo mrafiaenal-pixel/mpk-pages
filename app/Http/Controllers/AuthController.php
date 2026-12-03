@@ -15,7 +15,7 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return $this->redirectAfterAuth();
         }
 
         return view('auth.login');
@@ -24,7 +24,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return $this->redirectAfterAuth();
         }
 
         $credentials = $request->validate([
@@ -44,6 +44,14 @@ class AuthController extends Controller
         if ($authenticated) {
             $request->session()->regenerate();
 
+            /** @var User $user */
+            $user = Auth::user();
+
+            if (! $user->hasDashboardAccess()) {
+                return redirect()->route('home')
+                    ->with('success', 'Selamat datang! Silakan sampaikan aspirasi Anda.');
+            }
+
             return redirect()->intended(route('admin.dashboard'))
                 ->with('success', 'Selamat datang kembali di Portal '.$this->site->singkatan.'!');
         }
@@ -56,7 +64,7 @@ class AuthController extends Controller
     public function showRegister()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return $this->redirectAfterAuth();
         }
 
         return view('auth.register');
@@ -65,7 +73,7 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return $this->redirectAfterAuth();
         }
 
         $validated = $request->validate([
@@ -83,15 +91,27 @@ class AuthController extends Controller
         $user = User::create([
             'username' => $validated['username'],
             'email' => $validated['email'],
-            'role' => 'anggota',
+            'role' => 'umum',
             'password' => Hash::make($validated['password']),
         ]);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('admin.dashboard')
-            ->with('success', 'Akun berhasil dibuat. Selamat datang di Portal '.$this->site->singkatan.'!');
+        return redirect()->route('home')
+            ->with('success', 'Akun berhasil dibuat. Silakan sampaikan aspirasi Anda!');
+    }
+
+    private function redirectAfterAuth()
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        if ($user instanceof User && $user->hasDashboardAccess()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->route('home');
     }
 
     public function logout(Request $request)

@@ -53,7 +53,7 @@ class AdminDashboardSearchTest extends TestCase
         WorkProgram::create(['nama_progja' => 'Progja Terlaksana', 'deskripsi_progja' => 'Terlaksana.', 'status_progja' => 'terlaksana']);
         WorkProgram::create(['nama_progja' => 'Progja Rencana', 'deskripsi_progja' => 'Rencana.', 'status_progja' => 'rencana']);
 
-        $this->actingAs($this->userWithRole('ketua'))
+        $this->actingAs($this->userWithRole('admin'))
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertViewHas('totalSekbid', 2)
@@ -70,7 +70,7 @@ class AdminDashboardSearchTest extends TestCase
 
     public function test_dashboard_menampilkan_rekap_aspek_sekbid_dan_aspirasi_terbaru(): void
     {
-        $ketua = $this->userWithRole('ketua');
+        $ketua = $this->userWithRole('admin');
         $divisi = Division::create(['nama_sekbid' => 'Sekbid Karya']);
         $penilaian = $this->buatPenilaian($divisi->id, 'Anggota Karya', $ketua);
 
@@ -184,7 +184,7 @@ class AdminDashboardSearchTest extends TestCase
             'kode_kategori' => 'UMUM',
         ]);
 
-        $this->actingAs($this->userWithRole('ketua'))
+        $this->actingAs($this->userWithRole('admin'))
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertViewHas('totalAspirasi', 2)
@@ -212,7 +212,7 @@ class AdminDashboardSearchTest extends TestCase
             'status_progja' => 'rencana',
         ]);
 
-        $this->actingAs($this->userWithRole('ketua'))
+        $this->actingAs($this->userWithRole('admin'))
             ->get(route('admin.search', ['q' => 'Unik']))
             ->assertOk()
             ->assertViewHas('sekbids', fn ($rows): bool => $rows->count() === 1)
@@ -249,7 +249,7 @@ class AdminDashboardSearchTest extends TestCase
             ]);
         }
 
-        $this->actingAs($this->userWithRole('ketua'))
+        $this->actingAs($this->userWithRole('admin'))
             ->get(route('admin.search', ['q' => 'Limited']))
             ->assertOk()
             ->assertViewHas('sekbids', fn ($rows): bool => $rows->count() === 10)
@@ -330,7 +330,7 @@ class AdminDashboardSearchTest extends TestCase
             'kode_kategori' => 'UMUM',
         ]);
 
-        $this->actingAs($this->userWithRole('ketua'))
+        $this->actingAs($this->userWithRole('admin'))
             ->get(route('admin.search', ['q' => 'KataKunciKu']))
             ->assertOk()
             ->assertViewHas('aspirasis', fn ($rows): bool => $rows->count() === 1);

@@ -37,13 +37,14 @@
         <thead>
             <tr>
                 <th style="width:5%">ID</th>
-                <th style="width:12%">Tanggal Masuk</th>
-                <th style="width:12%">Pengirim</th>
-                <th style="width:22%">Judul Aspirasi</th>
-                <th style="width:12%">Kategori</th>
-                <th style="width:10%">Status</th>
-                <th style="width:13%">Tanggapan {{ $site->singkatan }}</th>
-                <th style="width:10%">Catatan Internal</th>
+                <th style="width:11%">Tanggal Masuk</th>
+                <th style="width:9%">Jenis</th>
+                <th style="width:11%">Pengirim</th>
+                <th style="width:19%">Judul Aspirasi</th>
+                <th style="width:11%">Kategori</th>
+                <th style="width:9%">Status</th>
+                <th style="width:12%">Tanggapan {{ $site->singkatan }}</th>
+                <th style="width:9%">Catatan Internal</th>
                 <th style="width:8%">Ditangani Oleh</th>
             </tr>
         </thead>
@@ -60,6 +61,7 @@
                 <tr>
                     <td>#{{ $row->id_aspirasi }}</td>
                     <td>{{ $row->created_at?->format('d M Y H:i') ?? '-' }}</td>
+                    <td>{{ $row->jenisLabel() }}</td>
                     <td>{{ $row->nama_pengirim ?? '-' }}</td>
                     <td>{{ $row->judul_aspirasi }}</td>
                     <td>{{ $row->category->nama_kategori ?? $row->kode_kategori }}</td>
@@ -69,7 +71,7 @@
                     <td>{{ $row->penangan?->username ?? '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="9" style="text-align:center">Tidak ada data aspirasi.</td></tr>
+                <tr><td colspan="10" style="text-align:center">Tidak ada data aspirasi.</td></tr>
             @endforelse
         </tbody>
     </table>

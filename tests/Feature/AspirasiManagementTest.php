@@ -145,6 +145,101 @@ class AspirasiManagementTest extends TestCase
             ->assertSessionHas('error');
     }
 
+    public function test_komc_dan_ketua_tidak_dapat_mengakses_atau_mengubah_aspirasi(): void
+    {
+        $aspirasi = $this->buatAspirasi('Aspirasi OSIS', jenis: 'osis');
+
+        foreach (['komc', 'ketua'] as $role) {
+            $user = User::create([
+                'username' => "{$role}_user",
+                'email' => "{$role}@osis.id",
+                'password' => Hash::make('password'),
+                'role' => $role,
+            ]);
+
+            $this->actingAs($user)->get(route('admin.aspirasi'))
+                ->assertRedirect(route('admin.dashboard'));
+
+            $this->actingAs($user)->patch(route('admin.aspirasi.update', $aspirasi), [
+                'status_aspirasi' => 'selesai',
+            ])->assertRedirect(route('admin.dashboard'));
+        }
+    }
+
+    public function test_komb_hanya_melihat_dan_mengelola_aspirasi_osis(): void
+    {
+        $aspirasiOsis = $this->buatAspirasi('Aspirasi Khusus OSIS', jenis: 'osis');
+        $aspirasiSekolah = $this->buatAspirasi('Aspirasi Khusus Sekolah', jenis: 'sekolah');
+
+        $this->actingAs($this->pengurus)->get(route('admin.aspirasi'))
+            ->assertOk()
+            ->assertSee('Aspirasi Khusus OSIS')
+            ->assertDontSee('Aspirasi Khusus Sekolah');
+
+        $this->actingAs($this->pengurus)->patch(route('admin.aspirasi.update', $aspirasiOsis), [
+            'status_aspirasi' => 'proses',
+            'tanggapan_mpk' => 'Diproses Komisi B',
+        ])->assertRedirect();
+
+        $this->assertSame('proses', $aspirasiOsis->fresh()->status_aspirasi);
+
+        $this->actingAs($this->pengurus)->patch(route('admin.aspirasi.update', $aspirasiSekolah), [
+            'status_aspirasi' => 'proses',
+        ])->assertForbidden();
+    }
+
+    public function test_guru_hanya_melihat_dan_mengelola_aspirasi_sekolah(): void
+    {
+        $aspirasiOsis = $this->buatAspirasi('Aspirasi Khusus OSIS', jenis: 'osis');
+        $aspirasiSekolah = $this->buatAspirasi('Aspirasi Khusus Sekolah', jenis: 'sekolah');
+
+        $guru = User::create([
+            'username' => 'guru_aspirasi',
+            'email' => 'guru@osis.id',
+            'password' => Hash::make('password'),
+            'role' => 'guru',
+        ]);
+
+        $this->actingAs($guru)->get(route('admin.aspirasi'))
+            ->assertOk()
+            ->assertSee('Aspirasi Khusus Sekolah')
+            ->assertDontSee('Aspirasi Khusus OSIS');
+
+        $this->actingAs($guru)->patch(route('admin.aspirasi.update', $aspirasiSekolah), [
+            'status_aspirasi' => 'selesai',
+            'tanggapan_mpk' => 'Ditindaklanjuti oleh Guru',
+        ])->assertRedirect();
+
+        $this->assertSame('selesai', $aspirasiSekolah->fresh()->status_aspirasi);
+
+        $this->actingAs($guru)->patch(route('admin.aspirasi.update', $aspirasiOsis), [
+            'status_aspirasi' => 'selesai',
+        ])->assertForbidden();
+    }
+
+    public function test_admin_dapat_melihat_dan_memfilter_semua_jenis_aspirasi(): void
+    {
+        $this->buatAspirasi('Aspirasi Khusus Untuk OSIS', jenis: 'osis');
+        $this->buatAspirasi('Aspirasi Khusus Untuk Sekolah', jenis: 'sekolah');
+
+        $admin = User::create([
+            'username' => 'admin_aspirasi',
+            'email' => 'admin_asp@osis.id',
+            'password' => Hash::make('password'),
+            'role' => 'admin',
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.aspirasi'))
+            ->assertOk()
+            ->assertSee('Aspirasi Khusus Untuk OSIS')
+            ->assertSee('Aspirasi Khusus Untuk Sekolah');
+
+        $this->actingAs($admin)->get(route('admin.aspirasi', ['jenis' => 'sekolah']))
+            ->assertOk()
+            ->assertSee('Aspirasi Khusus Untuk Sekolah')
+            ->assertDontSee('Aspirasi Khusus Untuk OSIS');
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -173,6 +268,7 @@ class AspirasiManagementTest extends TestCase
         string $tanggal = '2026-11-01',
         string $pengirim = 'Siswa MPK',
         ?string $tanggapan = null,
+        string $jenis = 'osis',
     ): Aspiration {
         $aspirasi = Aspiration::create([
             'nama_pengirim' => $pengirim,
@@ -180,6 +276,7 @@ class AspirasiManagementTest extends TestCase
             'deskripsi_aspirasi' => 'Deskripsi '.$judul,
             'status_aspirasi' => $status,
             'kode_kategori' => $kategori,
+            'jenis_aspirasi' => $jenis,
             'tanggapan_mpk' => $tanggapan,
         ]);
 

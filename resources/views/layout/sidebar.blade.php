@@ -13,7 +13,7 @@
             [$user !== null, 'admin.pemilu.index', 'admin.pemilu*', 'fa-solid fa-ballot-check', 'Pemilu', 'blue'],
             [$user !== null, 'admin.penilaian', 'admin.penilaian*', 'fa-solid fa-chart-simple', 'Penilaian Kinerja', 'blue'],
             [$memilikiPeran(['admin', 'ketua', 'komc', 'koma', 'komb', 'guru']), 'admin.rekap', 'admin.rekap*', 'fa-solid fa-chart-pie', 'Rekap Visual', 'blue'],
-            [$memilikiPeran(['admin', 'komb', 'komc', 'ketua', 'guru']), 'admin.aspirasi', 'admin.aspirasi*', 'fa-solid fa-inbox', 'Aspirasi Masuk', 'blue'],
+            [$memilikiPeran(['admin', 'komb', 'guru']), 'admin.aspirasi', 'admin.aspirasi*', 'fa-solid fa-inbox', 'Aspirasi Masuk', 'blue'],
         ],
     ];
 @endphp
@@ -116,7 +116,7 @@
             </a>
         @endif
 
-        @if($memilikiPeran(['admin', 'komb', 'komc', 'ketua', 'guru']))
+        @if($memilikiPeran(['admin', 'komb', 'guru']))
             <a href="{{ route('admin.aspirasi') }}"
                class="sidebar-nav-link group relative flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold transition-all duration-150
                       {{ request()->routeIs('admin.aspirasi*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
@@ -176,36 +176,49 @@
     </div>
 
     {{-- Pengaturan --}}
-    @if($memilikiPeran(['admin', 'ketua', 'komc']))
+    @if($memilikiPeran(['admin', 'ketua', 'komc', 'guru']))
         <div class="space-y-0.5 pt-3 border-t border-slate-100">
             <p class="sidebar-section-label px-2 text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Pengaturan</p>
 
-            <a href="{{ route('admin.pengaturan.index') }}"
-               class="sidebar-nav-link group relative flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold transition-all duration-150
-                      {{ request()->routeIs('admin.pengaturan*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
-               title="Profil Organisasi">
-                <i class="fa-solid fa-sliders w-5 text-center text-sm shrink-0 {{ request()->routeIs('admin.pengaturan*') ? 'text-white' : 'text-slate-400 group-hover:text-blue-500' }}"></i>
-                <span class="sidebar-label">Profil {{ $site->singkatan }}</span>
-                <span class="sidebar-tooltip absolute left-full ml-3 z-50 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold whitespace-nowrap shadow-lg pointer-events-none hidden">Profil {{ $site->singkatan }}</span>
-            </a>
+            @if($memilikiPeran(['admin', 'guru']))
+                <a href="{{ route('admin.akun.index') }}"
+                   class="sidebar-nav-link group relative flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold transition-all duration-150
+                          {{ request()->routeIs('admin.akun*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                   title="Kelola Akun">
+                    <i class="fa-solid fa-user-shield w-5 text-center text-sm shrink-0 {{ request()->routeIs('admin.akun*') ? 'text-white' : 'text-slate-400 group-hover:text-blue-500' }}"></i>
+                    <span class="sidebar-label">Kelola Akun</span>
+                    <span class="sidebar-tooltip absolute left-full ml-3 z-50 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold whitespace-nowrap shadow-lg pointer-events-none hidden">Kelola Akun</span>
+                </a>
+            @endif
 
-            <a href="{{ route('admin.calon.index') }}"
-               class="sidebar-nav-link group relative flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold transition-all duration-150
-                      {{ request()->routeIs('admin.calon*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
-               title="Kelola Calon">
-                <i class="fa-solid fa-id-card-clip w-5 text-center text-sm shrink-0 {{ request()->routeIs('admin.calon*') ? 'text-white' : 'text-slate-400 group-hover:text-blue-500' }}"></i>
-                <span class="sidebar-label">Kelola Calon</span>
-                <span class="sidebar-tooltip absolute left-full ml-3 z-50 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold whitespace-nowrap shadow-lg pointer-events-none hidden">Kelola Calon</span>
-            </a>
+            @if($memilikiPeran(['admin', 'ketua', 'komc']))
+                <a href="{{ route('admin.pengaturan.index') }}"
+                   class="sidebar-nav-link group relative flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold transition-all duration-150
+                          {{ request()->routeIs('admin.pengaturan*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                   title="Profil Organisasi">
+                    <i class="fa-solid fa-sliders w-5 text-center text-sm shrink-0 {{ request()->routeIs('admin.pengaturan*') ? 'text-white' : 'text-slate-400 group-hover:text-blue-500' }}"></i>
+                    <span class="sidebar-label">Profil {{ $site->singkatan }}</span>
+                    <span class="sidebar-tooltip absolute left-full ml-3 z-50 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold whitespace-nowrap shadow-lg pointer-events-none hidden">Profil {{ $site->singkatan }}</span>
+                </a>
 
-            <a href="{{ route('admin.dokumentasi.index') }}"
-               class="sidebar-nav-link group relative flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold transition-all duration-150
-                      {{ request()->routeIs('admin.dokumentasi*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
-               title="Foto Dokumentasi">
-                <i class="fa-solid fa-images w-5 text-center text-sm shrink-0 {{ request()->routeIs('admin.dokumentasi*') ? 'text-white' : 'text-slate-400 group-hover:text-blue-500' }}"></i>
-                <span class="sidebar-label">Foto Dokumentasi</span>
-                <span class="sidebar-tooltip absolute left-full ml-3 z-50 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold whitespace-nowrap shadow-lg pointer-events-none hidden">Foto Dokumentasi</span>
-            </a>
+                <a href="{{ route('admin.calon.index') }}"
+                   class="sidebar-nav-link group relative flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold transition-all duration-150
+                          {{ request()->routeIs('admin.calon*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                   title="Kelola Calon">
+                    <i class="fa-solid fa-id-card-clip w-5 text-center text-sm shrink-0 {{ request()->routeIs('admin.calon*') ? 'text-white' : 'text-slate-400 group-hover:text-blue-500' }}"></i>
+                    <span class="sidebar-label">Kelola Calon</span>
+                    <span class="sidebar-tooltip absolute left-full ml-3 z-50 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold whitespace-nowrap shadow-lg pointer-events-none hidden">Kelola Calon</span>
+                </a>
+
+                <a href="{{ route('admin.dokumentasi.index') }}"
+                   class="sidebar-nav-link group relative flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold transition-all duration-150
+                          {{ request()->routeIs('admin.dokumentasi*') ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                   title="Foto Dokumentasi">
+                    <i class="fa-solid fa-images w-5 text-center text-sm shrink-0 {{ request()->routeIs('admin.dokumentasi*') ? 'text-white' : 'text-slate-400 group-hover:text-blue-500' }}"></i>
+                    <span class="sidebar-label">Foto Dokumentasi</span>
+                    <span class="sidebar-tooltip absolute left-full ml-3 z-50 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold whitespace-nowrap shadow-lg pointer-events-none hidden">Foto Dokumentasi</span>
+                </a>
+            @endif
         </div>
     @endif
 

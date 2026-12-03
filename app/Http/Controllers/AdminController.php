@@ -46,11 +46,12 @@ class AdminController extends Controller
         $recentAspirasi = collect();
 
         if ($bisaLihatAspirasi) {
-            $totalAspirasi = Aspiration::count();
-            $aspirasiMenunggu = Aspiration::where('status_aspirasi', 'menunggu')->count();
-            $aspirasiProses = Aspiration::where('status_aspirasi', 'proses')->count();
-            $aspirasiSelesai = Aspiration::where('status_aspirasi', 'selesai')->count();
-            $recentAspirasi = Aspiration::with('category')->latest('id_aspirasi')->take(5)->get();
+            $aspirasiQuery = Aspiration::query()->visibleTo($user);
+            $totalAspirasi = (clone $aspirasiQuery)->count();
+            $aspirasiMenunggu = (clone $aspirasiQuery)->where('status_aspirasi', 'menunggu')->count();
+            $aspirasiProses = (clone $aspirasiQuery)->where('status_aspirasi', 'proses')->count();
+            $aspirasiSelesai = (clone $aspirasiQuery)->where('status_aspirasi', 'selesai')->count();
+            $recentAspirasi = (clone $aspirasiQuery)->with('category')->latest('id_aspirasi')->take(5)->get();
         }
 
         $totalProgja = 0;
@@ -115,12 +116,14 @@ class AdminController extends Controller
 
         if ($user->canManageAspirasi()) {
             $aspirasiMenunggu = Aspiration::with('category')
+                ->visibleTo($user)
                 ->where('status_aspirasi', 'menunggu')
                 ->latest('id_aspirasi')
                 ->take(20)
                 ->get();
 
             $aspirasiProses = Aspiration::with('category')
+                ->visibleTo($user)
                 ->where('status_aspirasi', 'proses')
                 ->latest('id_aspirasi')
                 ->take(10)
@@ -185,6 +188,7 @@ class AdminController extends Controller
 
             if ($user->canManageAspirasi()) {
                 $aspirasis = Aspiration::query()
+                    ->visibleTo($user)
                     ->where(function (Builder $query) use ($q): void {
                         $query->where('judul_aspirasi', 'like', "%{$q}%")
                             ->orWhere('deskripsi_aspirasi', 'like', "%{$q}%")

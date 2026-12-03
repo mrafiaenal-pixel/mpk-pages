@@ -34,13 +34,13 @@ class RoleAndMenuAccessTest extends TestCase
 
     public function test_aspirasi_hanya_terlihat_oleh_role_yang_diizinkan(): void
     {
-        foreach (['admin', 'komb', 'komc', 'ketua', 'guru'] as $role) {
+        foreach (['admin', 'komb', 'guru'] as $role) {
             $this->actingAs($this->userWithRole($role))
                 ->get(route('admin.aspirasi'))
                 ->assertOk();
         }
 
-        foreach (['koma', 'bendahara', 'anggota'] as $role) {
+        foreach (['komc', 'ketua', 'koma', 'bendahara', 'anggota'] as $role) {
             $this->actingAs($this->userWithRole($role))
                 ->get(route('admin.aspirasi'))
                 ->assertRedirect(route('admin.dashboard'));

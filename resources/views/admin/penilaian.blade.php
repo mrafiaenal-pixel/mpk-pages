@@ -10,7 +10,7 @@
         $divisionNames->prepend(auth()->user()->division->nama_sekbid);
     }
 @endphp
-<div class="space-y-6" x-data="{ modalOpen: false }">
+<div class="space-y-6" x-data="{ modalOpen: false, validasiSekbidOpen: false, validasiSemuaOpen: false }">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">Penilaian Kinerja Anggota Sekbid</h1>
@@ -34,6 +34,18 @@
                 <i class="fa-solid fa-file-pdf text-rose-600"></i>
                 <span>Export PDF</span>
             </a>
+            @endif
+            @if($canValidatePenilaian ?? false)
+            <button type="button" @click="validasiSekbidOpen = true"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all cursor-pointer">
+                <i class="fa-solid fa-clipboard-check text-xs"></i>
+                <span>Validasi Sekbid ({{ \Carbon\Carbon::createFromFormat('Y-m', $periodeBulan)->translatedFormat('M Y') }})</span>
+            </button>
+            <button type="button" @click="validasiSemuaOpen = true"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md shadow-teal-600/20 transition-all cursor-pointer">
+                <i class="fa-solid fa-check-double text-xs"></i>
+                <span>Validasi Semua</span>
+            </button>
             @endif
             <button @click="modalOpen = true"
                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/20 transition-all cursor-pointer">
@@ -141,6 +153,46 @@
         </div>
     @endif
 
+    @if(($canValidatePenilaian ?? false) && $divisiList->isNotEmpty())
+        <!-- Status Validasi Per Sekbid (Bulanan) -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-900">Status Validasi Sekbid — {{ \Carbon\Carbon::createFromFormat('Y-m', $periodeBulan)->translatedFormat('F Y') }}</h2>
+                    <p class="text-[11px] text-slate-500">Validasi oleh Guru dilakukan per seksi bidang, satu kali setiap bulan.</p>
+                </div>
+                <form method="GET" action="{{ route('admin.penilaian') }}" class="flex items-center gap-2">
+                    <input type="month" name="periode_bulan" value="{{ $periodeBulan }}" onchange="this.form.submit()"
+                           class="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-hidden">
+                </form>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                @foreach($divisiList as $div)
+                    @php $val = $validasiSekbidMap->get($div->id); @endphp
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border {{ $val ? ($val->status_validasi === 'disetujui' ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200') : 'bg-slate-50 border-slate-200/80' }}">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">{{ $div->nama_sekbid }}</p>
+                            @if($val)
+                                <p class="text-[10px] text-slate-500 truncate">
+                                    oleh {{ $val->validator?->username ?? 'Guru' }} &middot; {{ $val->validated_at?->translatedFormat('d M Y') }}
+                                </p>
+                            @endif
+                        </div>
+                        @if($val)
+                            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $val->status_validasi === 'disetujui' ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-rose-100 text-rose-700 border-rose-300' }}">
+                                {{ $val->statusLabel() }}
+                            </span>
+                        @else
+                            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                Belum Divalidasi
+                            </span>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <!-- Tabel Penilaian -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
@@ -158,8 +210,9 @@
                         <th class="py-3.5 px-6">Nilai</th>
                         <th class="py-3.5 px-6">Predikat</th>
                         <th class="py-3.5 px-6">Tanggal</th>
+                        <th class="py-3.5 px-6">Validasi</th>
                         <th class="py-3.5 px-6 text-right">Penilai</th>
-                        <th class="py-3.5 px-6"></th>
+                        <th class="py-3.5 px-6 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -198,6 +251,24 @@
                             <td class="py-4 px-6 text-slate-500">
                                 {{ $aspek?->tanggal_penilaian?->translatedFormat('d M Y') ?? '-' }}
                             </td>
+                            <td class="py-4 px-6">
+                                @php
+                                    $statusValidasi = $item->status_validasi ?? \App\Models\Assesment::VALIDASI_MENUNGGU;
+                                    $warnaValidasi = match ($statusValidasi) {
+                                        \App\Models\Assesment::VALIDASI_DISETUJUI => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                        \App\Models\Assesment::VALIDASI_DITOLAK => 'bg-rose-50 text-rose-700 border-rose-200',
+                                        default => 'bg-amber-50 text-amber-700 border-amber-200',
+                                    };
+                                @endphp
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $warnaValidasi }}">
+                                    {{ $item->validasiLabel() }}
+                                </span>
+                                @if($item->validator)
+                                    <p class="text-[10px] text-slate-400 mt-0.5">
+                                        oleh {{ $item->validator->username }}
+                                    </p>
+                                @endif
+                            </td>
                             <td class="py-4 px-6 text-right text-slate-600 font-medium">
                                 {{ $item->user?->username ?? $site->singkatan }}
                             </td>
@@ -214,17 +285,27 @@
                                 @endif
                             </td>
                         </tr>
-                        @if($aspek?->catatan_terhadap_anggota)
+                        @if($aspek?->catatan_terhadap_anggota || $item->catatan_validasi)
                             <tr class="bg-slate-50/50">
-                                <td colspan="13" class="px-6 py-2.5 text-[11px] text-slate-600">
-                                    <i class="fa-solid fa-note-sticky text-blue-400 mr-1"></i>
-                                    <span class="font-bold text-slate-700">Catatan:</span> {{ $aspek->catatan_terhadap_anggota }}
+                                <td colspan="14" class="px-6 py-2.5 text-[11px] text-slate-600 space-y-1">
+                                    @if($aspek?->catatan_terhadap_anggota)
+                                        <div>
+                                            <i class="fa-solid fa-note-sticky text-blue-400 mr-1"></i>
+                                            <span class="font-bold text-slate-700">Catatan:</span> {{ $aspek->catatan_terhadap_anggota }}
+                                        </div>
+                                    @endif
+                                    @if($item->catatan_validasi)
+                                        <div>
+                                            <i class="fa-solid fa-clipboard-check text-emerald-500 mr-1"></i>
+                                            <span class="font-bold text-slate-700">Catatan Validasi:</span> {{ $item->catatan_validasi }}
+                                        </div>
+                                    @endif
                                 </td>
                             </tr>
                         @endif
                     @empty
                         <tr>
-                            <td colspan="13" class="py-8 text-center text-slate-400">
+                            <td colspan="14" class="py-8 text-center text-slate-400">
                                 Belum ada riwayat penilaian kinerja.
                             </td>
                         </tr>
@@ -344,6 +425,127 @@
             </div>
         </div>
     </div>
+
+    @if($canValidatePenilaian ?? false)
+    <!-- MODAL VALIDASI PER SEKBID (BULANAN) -->
+    <div x-show="validasiSekbidOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" @click="validasiSekbidOpen = false"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl space-y-5">
+                <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Validasi Penilaian Per Sekbid</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Berlaku satu kali setiap bulan per seksi bidang.</p>
+                    </div>
+                    <button type="button" @click="validasiSekbidOpen = false" class="p-1.5 text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+
+                <form action="{{ route('admin.penilaian.validasi-sekbid') }}" method="POST" class="space-y-4">
+                    @csrf
+
+                    <div class="space-y-1">
+                        <label class="block text-[11px] font-bold text-slate-700">Seksi Bidang <span class="text-rose-500">*</span></label>
+                        <select name="id_sekbid" required class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden">
+                            <option value="">Pilih Seksi Bidang...</option>
+                            @foreach($divisiList as $div)
+                                @php $sudah = $validasiSekbidMap->has($div->id); @endphp
+                                <option value="{{ $div->id }}" @disabled($sudah)>
+                                    {{ $div->nama_sekbid }}{{ $sudah ? ' (Sudah divalidasi bulan ini)' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-[11px] font-bold text-slate-700">Periode Bulan <span class="text-rose-500">*</span></label>
+                        <input type="month" name="periode_bulan" value="{{ $periodeBulan }}" required
+                               class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-[11px] font-bold text-slate-700">Keputusan Validasi <span class="text-rose-500">*</span></label>
+                        <select name="status_validasi" required class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden">
+                            <option value="{{ \App\Models\Assesment::VALIDASI_DISETUJUI }}">Setujui (Tervalidasi)</option>
+                            <option value="{{ \App\Models\Assesment::VALIDASI_DITOLAK }}">Tolak Validasi</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-[11px] font-bold text-slate-700">Catatan Validasi <span class="text-slate-400 font-normal">(opsional)</span></label>
+                        <textarea name="catatan_validasi" rows="3" placeholder="Tambahkan catatan validasi bulanan..."
+                                  class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden resize-none"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" @click="validasiSekbidOpen = false"
+                                class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                            Batal
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20">
+                            Simpan Validasi Sekbid
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VALIDASI SEMUA SEKBID (BULANAN) -->
+    <div x-show="validasiSemuaOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" @click="validasiSemuaOpen = false"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl space-y-5">
+                <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Validasi Semua Seksi Bidang</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Memvalidasi sekaligus seluruh seksi bidang yang belum divalidasi pada periode bulan dipilih.</p>
+                    </div>
+                    <button type="button" @click="validasiSemuaOpen = false" class="p-1.5 text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+
+                <form action="{{ route('admin.penilaian.validasi-semua-sekbid') }}" method="POST" class="space-y-4">
+                    @csrf
+
+                    <div class="space-y-1">
+                        <label class="block text-[11px] font-bold text-slate-700">Periode Bulan <span class="text-rose-500">*</span></label>
+                        <input type="month" name="periode_bulan" value="{{ $periodeBulan }}" required
+                               class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-[11px] font-bold text-slate-700">Keputusan Validasi <span class="text-rose-500">*</span></label>
+                        <select name="status_validasi" required class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden">
+                            <option value="{{ \App\Models\Assesment::VALIDASI_DISETUJUI }}">Setujui Semua (Tervalidasi)</option>
+                            <option value="{{ \App\Models\Assesment::VALIDASI_DITOLAK }}">Tolak Semua</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-[11px] font-bold text-slate-700">Catatan Validasi <span class="text-slate-400 font-normal">(opsional)</span></label>
+                        <textarea name="catatan_validasi" rows="3" placeholder="Tambahkan catatan validasi bulanan..."
+                                  class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs outline-hidden resize-none"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" @click="validasiSemuaOpen = false"
+                                class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                            Batal
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md shadow-teal-600/20">
+                            Validasi Semua Sekbid
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endif
 </div>
 
 @push('scripts')

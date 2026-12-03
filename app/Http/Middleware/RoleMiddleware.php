@@ -25,6 +25,12 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
+        // Akun umum tidak memiliki akses ke panel dashboard.
+        if (! $user->hasDashboardAccess()) {
+            return redirect()->route('home')
+                ->with('error', 'Akun umum tidak memiliki akses ke panel dashboard.');
+        }
+
         // If no roles specified, allow authenticated user
         if (empty($roles)) {
             return $next($request);
