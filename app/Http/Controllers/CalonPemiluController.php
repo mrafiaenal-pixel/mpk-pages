@@ -27,7 +27,7 @@ class CalonPemiluController extends Controller
             ->orderBy('nomor_urut')
             ->get();
 
-        return view('admin.pemilu', [
+        return view('admin.voting', [
             'calons' => $calons,
             'maksimalCalon' => $this->siteSettings->maksimalCalon,
         ]);

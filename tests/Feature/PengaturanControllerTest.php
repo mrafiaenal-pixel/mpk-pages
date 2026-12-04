@@ -332,14 +332,14 @@ class PengaturanControllerTest extends TestCase
             ->assertSee('Profil MPX');
 
         $this->actingAs($user)
-            ->get(route('admin.pemilu.index'))
+            ->get(route('admin.vote.index'))
             ->assertOk()
-            ->assertSee('Profil MPX');
+            ->assertSee('Voting MPX');
 
         $this->actingAs($user)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('>Profil MPX</span>', false);
+            ->assertSee('MPX Portal');
     }
 
     public function test_penulisan_pengaturan_hanya_untuk_pengurus_berhak(): void

@@ -24,7 +24,7 @@ class PemiluControllerTest extends TestCase
         ]);
 
         $this->actingAs(User::factory()->withRole('anggota')->create())
-            ->get(route('admin.pemilu.index'))
+            ->get(route('admin.vote.index'))
             ->assertOk()
             ->assertSee('Calon Pertama')
             ->assertSee('Calon Kedua');
@@ -32,7 +32,7 @@ class PemiluControllerTest extends TestCase
 
     public function test_halaman_pemilu_mengarahkan_tamu_ke_halaman_login(): void
     {
-        $this->get(route('admin.pemilu.index'))
+        $this->get(route('admin.vote.index'))
             ->assertRedirect(route('login'));
     }
 
@@ -43,13 +43,13 @@ class PemiluControllerTest extends TestCase
         $user = User::factory()->withRole('anggota')->create();
 
         $this->actingAs($user)
-            ->post(route('admin.pemilu.vote'), ['id_calon' => $pertama->id])
-            ->assertRedirect(route('admin.pemilu.index'))
+            ->post(route('admin.vote.vote'), ['id_calon' => $pertama->id])
+            ->assertRedirect(route('admin.vote.index'))
             ->assertSessionHas('success');
 
         $this->actingAs($user)
-            ->post(route('admin.pemilu.vote'), ['id_calon' => $kedua->id])
-            ->assertRedirect(route('admin.pemilu.index'))
+            ->post(route('admin.vote.vote'), ['id_calon' => $kedua->id])
+            ->assertRedirect(route('admin.vote.index'))
             ->assertSessionHas('error');
 
         $this->assertSame(1, SuaraPemilu::count());
@@ -66,7 +66,7 @@ class PemiluControllerTest extends TestCase
     public function test_suara_ditolak_untuk_calon_yang_tidak_terdaftar(): void
     {
         $this->actingAs(User::factory()->withRole('anggota')->create())
-            ->post(route('admin.pemilu.vote'), ['id_calon' => 999])
+            ->post(route('admin.vote.vote'), ['id_calon' => 999])
             ->assertSessionHasErrors('id_calon');
 
         $this->assertSame(0, SuaraPemilu::count());
@@ -85,7 +85,7 @@ class PemiluControllerTest extends TestCase
         ]);
 
         $this->actingAs($voter)
-            ->get(route('admin.pemilu.index'))
+            ->get(route('admin.vote.index'))
             ->assertOk()
             ->assertSee('Terima Kasih atas Partisipasi Anda')
             ->assertSee('3 Suara Masuk');
