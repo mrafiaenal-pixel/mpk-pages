@@ -2,16 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\Aspiration;
 use App\Models\Assesment;
 use App\Models\AssesmentAspect;
 use App\Models\Division;
 use App\Models\DivisionMember;
 use App\Models\KategoriAspirasi;
-use App\Models\ProfilKepengurusan;
 use App\Models\SchoolProfile;
 use App\Models\User;
-use App\Models\VissionMission;
 use App\Models\WorkProgram;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -239,7 +236,7 @@ class DatabaseSeeder extends Seeder
 
         // 3. 10 Seksi Bidang (Sekbid) & Anggota (data baru)
         $daftarSekbid = [
-            ['nama' => 'Sekbid 1: Ketaqwaan terhadap Tuhan YME', 'anggota' => ['Annisa Lestari', 'Princess Felice Chandra', 'Arya Bima', 'Purnomo Yoga', 'Khalista Naraya Suci']],
+            ['nama' => 'Sekbid 1: Ketaqwaan terhadap Tuhan YME', 'anggota' => ['Annisa Lestari', 'Princess Felice Candra', 'Arya Bima', 'Purnomo Yoga', 'Khalista Naraya Suci']],
             ['nama' => 'Sekbid 2: Budi Pekerti Luhur & Pembinaan Karakter', 'anggota' => ['Halwatussani Khoerunissa', 'Balqish Adara', 'Chinesya Anggia', 'Ridwan Faiz']],
             ['nama' => 'Sekbid 3: Kepribadian Unggul & Wawasan Kebangsaan', 'anggota' => ['Khairi Nizar Setiawan', 'Faiz Alin Nuha', 'Carvidya Nerlita', 'Aurelia Kirana Larasati']],
             ['nama' => 'Sekbid 4: Prestasi Akademik, Seni & Olahraga', 'anggota' => ['Naufal Abdilah', 'Syifa Dwi Anggraini', 'Inara Ayudyaputri Aqilla', 'Shafa Azzahra Nurprayogo']],
@@ -248,7 +245,7 @@ class DatabaseSeeder extends Seeder
             ['nama' => 'Sekbid 7: Kualitas Jasmani, Kesehatan & Gizi', 'anggota' => ['Widi Rizki Pratama Kahar', 'Adinda Khairunnisa Aprilliya', 'Dyandra Kinanti Hapsari', 'Cantika Shifa Dwi Murti']],
             ['nama' => 'Sekbid 8: Sastra, Budaya & Pelestarian Lingkungan', 'anggota' => ['Faradilla Chairanty R', 'Sassy Kirana Sarjono', 'Shofia Kamilah Wahyudi', 'Nazwa Ramadanisa']],
             ['nama' => 'Sekbid 9: Teknologi Informasi & Komunikasi (TIK)', 'anggota' => ['Adinda Felovya', 'Oriza Aurelia Orlin', 'Muhammad Safa Naufal Fashih', 'Siti Ajeng Marufah', 'Nada Zalfa Hersya Zahirah', 'Najla Riana Azka', 'Maulidha Louise Almira', 'Anisa Dea Alfiani']],
-            ['nama' => 'Sekbid 10: Komunikasi dalam Bahasa Asing & Literasi', 'anggota' => ['Ariel Ford Hastipardji', 'Keysha Aprilia Mulya', 'Alisha Az-Zahra Suardi']],
+            ['nama' => 'Sekbid 10: Komunikasi dalam Bahasa Asing & Literasi', 'anggota' => ['Ariel Ford Hastipardji', 'Keysha Aprilia Mulya', 'Zaldi Trenggono', 'Alisha Az-Zahra Suardi']],
         ];
 
         foreach ($daftarSekbid as $data) {
@@ -396,63 +393,6 @@ class DatabaseSeeder extends Seeder
         AssesmentAspect::whereNull('nilai')->each(
             fn (AssesmentAspect $aspekLama) => $aspekLama->refreshSkor()
         );
-
-        // 6. Sample Aspirasi
-        $sampleAspirasi = [
-            [
-                'nama_pengirim' => 'Raditya (XI PPLG 1)',
-                'judul_aspirasi' => 'Perbaikan Proyektor dan Fasilitas Lab Komputer',
-                'deskripsi_aspirasi' => 'Mohon bantuan untuk pengecekan proyektor di Lab RPL 2 yang sering berkedip saat jam pelajaran produktif.',
-                'status_aspirasi' => 'selesai',
-                'kode_kategori' => 'SARPRAS',
-            ],
-            [
-                'nama_pengirim' => 'Anonim',
-                'judul_aspirasi' => 'Penambahan Tempat Sampah Pilah di Koridor Belakang',
-                'deskripsi_aspirasi' => 'Di koridor kelas XI dekat kantin sering menumpuk sampah plastik karena kurangnya tempat sampah daur ulang.',
-                'status_aspirasi' => 'proses',
-                'kode_kategori' => 'SARPRAS',
-            ],
-            [
-                'nama_pengirim' => 'Siti Nurhaliza (X DKV 3)',
-                'judul_aspirasi' => 'Permohonan Pengadaan Lomba E-Sport di Classmeeting',
-                'deskripsi_aspirasi' => 'Diharapkan OSIS Sekbid 4 dapat memasukkan cabang Mobile Legends / Valorant pada agenda classmeeting semester ini.',
-                'status_aspirasi' => 'menunggu',
-                'kode_kategori' => 'KEGIATAN',
-            ],
-        ];
-
-        foreach ($sampleAspirasi as $sa) {
-            Aspiration::firstOrCreate(['judul_aspirasi' => $sa['judul_aspirasi']], $sa);
-        }
-
-        // 7. Visi Misi
-        $visiMisi = VissionMission::firstOrNew([]);
-        $visiMisi->fill([
-            'visi' => 'Mewujudkan organisasi siswa yang aspiratif, transparan, dan berintegritas demi kemajuan sekolah.',
-            'misi' => "Menampung, mengawal, dan memperjuangkan seluruh aspirasi siswa secara transparan dan solutif.\nMelaksanakan pengawasan objektif terhadap 10 Seksi Bidang OSIS secara terstruktur dan terukur.\nMenjadi jembatan komunikasi yang harmonis antara siswa, pembina, dan jajaran manajemen sekolah.\nMenegakkan tata tertib dan memupuk budaya kepemimpinan berakhlak mulia.",
-        ]);
-        $visiMisi->save();
-
-        // 8. Profil Kepengurusan (tiga komisi: A, B, C)
-        $pengurus = [
-            ['nama_pengurus' => 'M. Rafi Pratama', 'jabatan_pengurus' => 'Ketua Umum', 'komisi_pengurus' => 'Pimpinan Inti'],
-            ['nama_pengurus' => 'Aulia Syahrani', 'jabatan_pengurus' => 'Wakil Ketua', 'komisi_pengurus' => 'Pimpinan Inti'],
-            ['nama_pengurus' => 'Fathir Nugraha', 'jabatan_pengurus' => 'Sekretaris Umum', 'komisi_pengurus' => 'Pimpinan Inti'],
-            ['nama_pengurus' => 'Siti Maulida', 'jabatan_pengurus' => 'Bendahara Umum', 'komisi_pengurus' => 'Pimpinan Inti'],
-            ['nama_pengurus' => 'Dava Satria', 'jabatan_pengurus' => 'Ketua Komisi A', 'komisi_pengurus' => 'Komisi A'],
-            ['nama_pengurus' => 'Nadila Rizka', 'jabatan_pengurus' => 'Ketua Komisi B', 'komisi_pengurus' => 'Komisi B'],
-            ['nama_pengurus' => 'Rangga Aliansyah', 'jabatan_pengurus' => 'Ketua Komisi C', 'komisi_pengurus' => 'Komisi C'],
-        ];
-
-        $keptIds = [];
-        foreach ($pengurus as $p) {
-            $keptIds[] = ProfilKepengurusan::updateOrCreate(
-                ['nama_pengurus' => $p['nama_pengurus']],
-                $p
-            )->getKey();
-        }
-        ProfilKepengurusan::whereNotIn('id', $keptIds)->delete();
 
         // 9. Profil Sekolah / identitas organisasi
         $profil = SchoolProfile::firstOrNew([]);

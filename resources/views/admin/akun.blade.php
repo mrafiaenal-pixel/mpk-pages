@@ -13,13 +13,16 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
+                <span
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
                     <i class="fa-solid fa-users"></i> {{ $totalUsers }} Total Akun
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
+                <span
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
                     <i class="fa-solid fa-user-shield"></i> {{ $totalPengurus }} Pengurus
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+                <span
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
                     <i class="fa-solid fa-user"></i> {{ $totalUmum }} Umum
                 </span>
             </div>
@@ -43,14 +46,17 @@
                 </div>
                 <div>
                     <h2 class="text-sm font-black text-slate-900">Tambah Akun Baru</h2>
-                    <p class="text-[11px] text-slate-400">Akun yang dibuat melalui formulir ini dapat langsung diberi peran pengurus atau umum.</p>
+                    <p class="text-[11px] text-slate-400">Akun yang dibuat melalui formulir ini dapat langsung diberi peran
+                        pengurus atau umum.</p>
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('admin.akun.store') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+            <form method="POST" action="{{ route('admin.akun.store') }}"
+                class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
                 @csrf
                 <div class="sm:col-span-3">
-                    <label for="username" class="block text-[11px] font-bold text-slate-500 mb-1">Username <span class="text-rose-500">*</span></label>
+                    <label for="username" class="block text-[11px] font-bold text-slate-500 mb-1">Username <span
+                            class="text-rose-500">*</span></label>
                     <input type="text" id="username" name="username" required maxlength="50"
                         value="{{ old('username') }}" placeholder="Contoh: rafi_komc"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
@@ -62,19 +68,22 @@
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
                 </div>
                 <div class="sm:col-span-3">
-                    <label for="email" class="block text-[11px] font-bold text-slate-500 mb-1">Email <span class="text-rose-500">*</span></label>
-                    <input type="email" id="email" name="email" required maxlength="100"
-                        value="{{ old('email') }}" placeholder="nama@sekolah.sch.id"
+                    <label for="email" class="block text-[11px] font-bold text-slate-500 mb-1">Email <span
+                            class="text-rose-500">*</span></label>
+                    <input type="email" id="email" name="email" required maxlength="100" value="{{ old('email') }}"
+                        placeholder="nama@sekolah.sch.id"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
                 </div>
                 <div class="sm:col-span-3">
-                    <label for="password" class="block text-[11px] font-bold text-slate-500 mb-1">Kata Sandi <span class="text-rose-500">*</span></label>
+                    <label for="password" class="block text-[11px] font-bold text-slate-500 mb-1">Kata Sandi <span
+                            class="text-rose-500">*</span></label>
                     <input type="password" id="password" name="password" required minlength="6"
                         placeholder="Min. 6 karakter"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
                 </div>
                 <div class="sm:col-span-4">
-                    <label for="role" class="block text-[11px] font-bold text-slate-500 mb-1">Peran Utama <span class="text-rose-500">*</span></label>
+                    <label for="role" class="block text-[11px] font-bold text-slate-500 mb-1">Peran Utama <span
+                            class="text-rose-500">*</span></label>
                     <select id="role" name="role" required
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden cursor-pointer">
                         @foreach ($roles as $key => $label)
@@ -83,13 +92,15 @@
                     </select>
                 </div>
                 <div class="sm:col-span-4">
-                    <label for="role_tambahan" class="block text-[11px] font-bold text-slate-500 mb-1">Peran Tambahan</label>
+                    <label for="role_tambahan" class="block text-[11px] font-bold text-slate-500 mb-1">Peran
+                        Tambahan</label>
                     <select id="role_tambahan" name="role_tambahan"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden cursor-pointer">
                         <option value="">— Tidak ada —</option>
                         @foreach ($roles as $key => $label)
                             @if ($key !== 'umum')
-                                <option value="{{ $key }}" @selected(old('role_tambahan') === $key)>{{ $label }}</option>
+                                <option value="{{ $key }}" @selected(old('role_tambahan') === $key)>{{ $label }}
+                                </option>
                             @endif
                         @endforeach
                     </select>
@@ -106,10 +117,12 @@
 
         <!-- Daftar Akun -->
         <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div
+                class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-sm font-black text-slate-900">Daftar Akun Terdaftar</h2>
-                    <p class="text-[11px] text-slate-400">Ubah peran akun umum menjadi pengurus atau kelola akses pengguna.</p>
+                    <p class="text-[11px] text-slate-400">Ubah peran akun umum menjadi pengurus atau kelola akses pengguna.
+                    </p>
                 </div>
                 <form method="GET" action="{{ route('admin.akun.index') }}" class="flex flex-wrap items-center gap-2">
                     <input type="text" name="q" value="{{ $search }}" placeholder="Cari username / email..."
@@ -137,7 +150,8 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-50/80 border-b border-slate-100 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                        <tr
+                            class="bg-slate-50/80 border-b border-slate-100 text-[10px] font-black uppercase tracking-wider text-slate-400">
                             <th class="py-3 px-5">Pengguna</th>
                             <th class="py-3 px-4">Email</th>
                             <th class="py-3 px-4">Peran</th>
@@ -161,17 +175,20 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-600">{{ $akun->email }}</td>
                                 <td class="py-3.5 px-4">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold {{ $akun->isUmum() ? 'bg-slate-100 text-slate-700' : 'bg-blue-50 text-blue-700' }}">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold {{ $akun->isUmum() ? 'bg-slate-100 text-slate-700' : 'bg-blue-50 text-blue-700' }}">
                                         {{ $akun->roleLabel() }}
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     @if ($akun->hasDashboardAccess())
-                                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                                        <span
+                                            class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                                             <i class="fa-solid fa-circle-check"></i> Aktif
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">
+                                        <span
+                                            class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">
                                             <i class="fa-solid fa-ban"></i> Aspirasi Saja
                                         </span>
                                     @endif
@@ -233,7 +250,8 @@
                         <h3 class="text-base font-black text-slate-900">Edit Akun</h3>
                         <p class="text-[11px] text-slate-400">Perbarui identitas, peran, atau kata sandi akun.</p>
                     </div>
-                    <button type="button" @click="editingUser = null" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+                    <button type="button" @click="editingUser = null"
+                        class="text-slate-400 hover:text-slate-700 cursor-pointer">
                         <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 </div>
@@ -245,12 +263,14 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Username</label>
-                                <input type="text" name="username" required maxlength="50" x-model="editingUser.username"
+                                <input type="text" name="username" required maxlength="50"
+                                    x-model="editingUser.username"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Nama Lengkap</label>
-                                <input type="text" name="nama_lengkap" maxlength="100" x-model="editingUser.nama_lengkap"
+                                <input type="text" name="nama_lengkap" maxlength="100"
+                                    x-model="editingUser.nama_lengkap"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
                             </div>
                         </div>
@@ -275,7 +295,7 @@
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden cursor-pointer">
                                     <option value="">— Tidak ada —</option>
                                     @foreach ($roles as $key => $label)
-                                        @if ($key !== 'umum')
+                                        @if ($key !== 'umum' && $key !== 'admin')
                                             <option value="{{ $key }}">{{ $label }}</option>
                                         @endif
                                     @endforeach
@@ -283,8 +303,10 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Kata Sandi Baru (opsional)</label>
-                            <input type="password" name="password" minlength="6" placeholder="Kosongkan jika tidak diubah"
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Kata Sandi Baru
+                                (opsional)</label>
+                            <input type="password" name="password" minlength="6"
+                                placeholder="Kosongkan jika tidak diubah"
                                 class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
                         </div>
                         <div class="flex justify-end gap-2 pt-2">

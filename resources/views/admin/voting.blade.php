@@ -1,6 +1,6 @@
 @extends('layout.admin')
 
-@section('title', 'Kelola Calon Pemilu')
+@section('title', 'Kelola Voting')
 
 @section('content')
     @php
@@ -17,16 +17,18 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 text-violet-700 text-xs font-bold border border-violet-200">
+                <span
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 text-violet-700 text-xs font-bold border border-violet-200">
                     <i class="fa-solid fa-users"></i> {{ $calons->count() }} / {{ $maksimalCalon }} Calon
                 </span>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
+                <span
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
                     <i class="fa-solid fa-check-to-slot"></i> {{ $totalSuara }} Suara Masuk
                 </span>
-                <a href="{{ route('admin.pemilu.index') }}"
+                <a href="{{ route('admin.vote.index') }}"
                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition-all">
                     <i class="fa-solid fa-chart-bar text-slate-500"></i>
-                    <span>Lihat Pemilu</span>
+                    <span>Lihat Voting</span>
                 </a>
             </div>
         </div>
@@ -57,38 +59,51 @@
                 class="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 @csrf
                 <div class="sm:col-span-4">
-                    <label for="nama_calon" class="block text-[11px] font-bold text-slate-500 mb-1">Nama Calon <span class="text-rose-500">*</span></label>
+                    <label for="nama_calon" class="block text-[11px] font-bold text-slate-500 mb-1">Nama Calon <span
+                            class="text-rose-500">*</span></label>
                     <input type="text" id="nama_calon" name="nama_calon" required maxlength="100"
                         value="{{ old('nama_calon') }}" placeholder="Nama lengkap calon"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
-                    @error('nama_calon') <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p> @enderror
+                    @error('nama_calon')
+                        <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="sm:col-span-2">
-                    <label for="nomor_urut" class="block text-[11px] font-bold text-slate-500 mb-1">No. Urut <span class="text-rose-500">*</span></label>
+                    <label for="nomor_urut" class="block text-[11px] font-bold text-slate-500 mb-1">No. Urut <span
+                            class="text-rose-500">*</span></label>
                     <input type="number" id="nomor_urut" name="nomor_urut" required min="1" max="99"
                         value="{{ old('nomor_urut') }}"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
-                    @error('nomor_urut') <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p> @enderror
+                    @error('nomor_urut')
+                        <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="sm:col-span-3">
                     <label for="slogan" class="block text-[11px] font-bold text-slate-500 mb-1">Slogan</label>
                     <input type="text" id="slogan" name="slogan" maxlength="120" value="{{ old('slogan') }}"
                         placeholder="Contoh: Bersama Kita Maju"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden">
-                    @error('slogan') <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p> @enderror
+                    @error('slogan')
+                        <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="sm:col-span-3">
                     <label for="foto" class="block text-[11px] font-bold text-slate-500 mb-1">Foto Calon</label>
                     <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp"
                         class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs file:mr-3 file:font-bold file:text-blue-600">
-                    @error('foto') <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p> @enderror
+                    @error('foto')
+                        <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="sm:col-span-12">
-                    <label for="visi_misi" class="block text-[11px] font-bold text-slate-500 mb-1">Visi & Misi <span class="text-rose-500">*</span></label>
+                    <label for="visi_misi" class="block text-[11px] font-bold text-slate-500 mb-1">Visi & Misi <span
+                            class="text-rose-500">*</span></label>
                     <textarea id="visi_misi" name="visi_misi" rows="3" required maxlength="2000"
                         placeholder="Tuliskan visi dan misi calon..."
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-hidden resize-none">{{ old('visi_misi') }}</textarea>
-                    @error('visi_misi') <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p> @enderror
+                    @error('visi_misi')
+                        <p class="text-[10px] text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div class="sm:col-span-12 flex justify-end">
                     <button type="submit"
@@ -104,23 +119,28 @@
         <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
             <div class="px-5 sm:px-6 py-4 border-b border-slate-100">
                 <h2 class="text-sm font-black text-slate-900">Daftar Calon & Hasil Suara</h2>
-                <p class="text-[11px] text-slate-400 mt-0.5">Klik ikon pensil untuk mengubah data atau mengganti foto calon.</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Klik ikon pensil untuk mengubah data atau mengganti foto calon.
+                </p>
             </div>
 
             <div class="divide-y divide-slate-100">
                 @forelse ($calons as $calon)
                     <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5" x-data="{ edit: false }">
                         <div class="lg:col-span-3 flex items-center gap-4">
-                            <div class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
+                            <div
+                                class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
                                 @if ($calon->foto)
-                                    <img src="{{ Storage::url($calon->foto) }}" alt="Foto {{ $calon->nama_calon }}" class="w-full h-full object-cover">
+                                    <img src="{{ Storage::url($calon->foto) }}" alt="Foto {{ $calon->nama_calon }}"
+                                        class="w-full h-full object-cover">
                                 @else
                                     <i class="fa-solid fa-user text-slate-400 text-xl"></i>
                                 @endif
                             </div>
                             <div class="min-w-0">
-                                <span class="text-[10px] font-bold text-violet-600 uppercase tracking-wider">Nomor {{ $calon->nomor_urut }}</span>
-                                <p class="text-sm font-black text-slate-900 leading-tight truncate">{{ $calon->nama_calon }}</p>
+                                <span class="text-[10px] font-bold text-violet-600 uppercase tracking-wider">Nomor
+                                    {{ $calon->nomor_urut }}</span>
+                                <p class="text-sm font-black text-slate-900 leading-tight truncate">
+                                    {{ $calon->nama_calon }}</p>
                                 <p class="text-[11px] text-slate-400 truncate">{{ $calon->slogan ?: 'Tanpa slogan' }}</p>
                                 <p class="text-[11px] font-bold text-emerald-600 mt-1">{{ $calon->suara_count }} suara</p>
                             </div>
@@ -128,7 +148,8 @@
 
                         <div class="lg:col-span-8" x-show="!edit">
                             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Visi & Misi</p>
-                            <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">{{ $calon->visi_misi }}</p>
+                            <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">{{ $calon->visi_misi }}
+                            </p>
                         </div>
 
                         <div class="lg:col-span-1 flex items-start justify-end gap-2" x-show="!edit">
@@ -148,23 +169,26 @@
                         </div>
 
                         <div class="lg:col-span-12 border-t border-slate-100 pt-4" x-show="edit" x-cloak>
-                            <form method="POST" action="{{ route('admin.calon.update', $calon) }}" enctype="multipart/form-data"
-                                class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                            <form method="POST" action="{{ route('admin.calon.update', $calon) }}"
+                                enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-12 gap-4">
                                 @csrf
                                 @method('PUT')
                                 <div class="sm:col-span-4">
                                     <label class="block text-[11px] font-bold text-slate-500 mb-1">Nama Calon</label>
-                                    <input type="text" name="nama_calon" required maxlength="100" value="{{ old('nama_calon', $calon->nama_calon) }}"
+                                    <input type="text" name="nama_calon" required maxlength="100"
+                                        value="{{ old('nama_calon', $calon->nama_calon) }}"
                                         class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs outline-hidden focus:border-blue-500">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block text-[11px] font-bold text-slate-500 mb-1">No. Urut</label>
-                                    <input type="number" name="nomor_urut" required min="1" max="99" value="{{ old('nomor_urut', $calon->nomor_urut) }}"
+                                    <input type="number" name="nomor_urut" required min="1" max="99"
+                                        value="{{ old('nomor_urut', $calon->nomor_urut) }}"
                                         class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs outline-hidden focus:border-blue-500">
                                 </div>
                                 <div class="sm:col-span-3">
                                     <label class="block text-[11px] font-bold text-slate-500 mb-1">Slogan</label>
-                                    <input type="text" name="slogan" maxlength="120" value="{{ old('slogan', $calon->slogan) }}"
+                                    <input type="text" name="slogan" maxlength="120"
+                                        value="{{ old('slogan', $calon->slogan) }}"
                                         class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs outline-hidden focus:border-blue-500">
                                 </div>
                                 <div class="sm:col-span-3">

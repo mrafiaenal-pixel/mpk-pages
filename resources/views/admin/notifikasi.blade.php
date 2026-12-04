@@ -62,7 +62,7 @@
                     </span>
                 </div>
                 <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-                    @forelse($aspirasiMenunggu as $item)
+                    @foreach($aspirasiMenunggu as $item)
                         <div class="px-5 py-3 flex items-start gap-3 hover:bg-slate-50 transition-colors">
                             <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
                                 <i class="fa-regular fa-clock text-xs"></i>
@@ -80,8 +80,7 @@
                                 Menunggu
                             </span>
                         </div>
-                    @empty
-                    @endforelse
+                    @endforeach
 
                     @foreach($aspirasiProses as $item)
                         <div class="px-5 py-3 flex items-start gap-3 hover:bg-slate-50 transition-colors">

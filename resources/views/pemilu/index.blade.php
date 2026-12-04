@@ -1,6 +1,6 @@
 @extends('layout.admin')
 
-@section('title', 'Pemilu')
+@section('title', 'Voting')
 
 @section('content')
     @php
@@ -11,7 +11,7 @@
         <!-- Page Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Pemilu {{ $site->singkatan }}</h1>
+                <h1 class="text-2xl font-black text-slate-900 tracking-tight">Voting {{ $site->singkatan }}</h1>
                 <p class="text-xs text-slate-500 mt-1">
                     Setiap akun hanya dapat memberikan satu suara dan suara tidak dapat diubah.
                 </p>
@@ -70,7 +70,7 @@
             </section>
         @else
             <!-- Form voting -->
-            <form method="POST" action="{{ route('admin.pemilu.vote') }}" class="space-y-5">
+            <form method="POST" action="{{ route('admin.vote.vote') }}" class="space-y-5">
                 @csrf
                 <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
                     <div class="flex items-center gap-3 mb-5">

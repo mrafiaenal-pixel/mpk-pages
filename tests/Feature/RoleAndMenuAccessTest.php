@@ -239,7 +239,7 @@ class RoleAndMenuAccessTest extends TestCase
             ->assertDontSee('>Kegiatan OSIS</span>', false)
             ->assertDontSee('>Rekap Visual</span>', false)
             ->assertSee('>Penilaian Kinerja</span>', false)
-            ->assertSee('>Pemilu</span>', false);
+            ->assertSee('>Voting</span>', false);
 
         $this->actingAs($this->userWithRole('ketua'))
             ->get(route('admin.dashboard'))

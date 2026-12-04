@@ -16,8 +16,10 @@ use App\Http\Controllers\PenilaianController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RekapController;
 use App\Http\Controllers\UserManagementController;
+use App\Http\Controllers\VotingController;
 use App\Http\Controllers\WorkProgramController;
 use App\Models\Aspiration;
+use App\Models\CalonPemilu;
 use App\Models\Division;
 use App\Models\FotoDokumentasi;
 use App\Models\KategoriAspirasi;
@@ -53,11 +55,24 @@ Route::get('/', function () {
 
     $topGds = GdsLeaderboard::topThree();
 
+    // Calon pemilu untuk ditampilkan di landing page; voting khusus dashboard.
+    $calons = CalonPemilu::query()->withCount('suara')->orderBy('nomor_urut')->get();
+
     return view('welcome', compact(
-        'kategoris', 'sekbids', 'progjas', 'recentAspirasi', 'fotoDokumentasi',
-        'totalAspirasi', 'totalProgja', 'persentaseProgja', 'topGds'
+        'kategoris',
+        'sekbids',
+        'progjas',
+        'recentAspirasi',
+        'fotoDokumentasi',
+        'totalAspirasi',
+        'totalProgja',
+        'persentaseProgja',
+        'topGds'
     ));
 })->name('home');
+
+// Pemilu publik di landing page; voting tetap khusus dashboard.
+Route::get('/pemilu', fn () => redirect(url('/').'#pemilu'))->name('pemilu.index');
 
 Route::post('/aspirasi', [AspirationController::class, 'store'])
     ->name('aspirasi.store');
@@ -83,8 +98,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role'])->group(func
     Route::delete('/daily-life/{dailyLife}', [DailyLifeController::class, 'destroy'])->name('daily-life.destroy');
 
     // Pemilu: semua pengguna yang login boleh melihat calon dan memilih satu calon.
-    Route::get('/pemilu', [PemiluController::class, 'index'])->name('pemilu.index');
-    Route::post('/pemilu/vote', [PemiluController::class, 'vote'])->name('pemilu.vote');
+    Route::get('/vote', [VotingController::class, 'index'])->name('vote.index');
+    Route::post('/vote', [VotingController::class, 'vote'])->name('vote.vote');
+    // Route::get('/pemilu', [PemiluController::class, 'index'])->name('pemilu.index');
+    // Route::post('/pemilu/vote', [PemiluController::class, 'vote'])->name('pemilu.vote');
 });
 
 // Profil organisasi dan anggota: ketua & komc (admin otomatis diizinkan oleh middleware role)
